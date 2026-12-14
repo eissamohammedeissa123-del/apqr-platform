@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APQR – منصة تصميم ومراجعة العروض الأكاديمية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+            display: ['Cairo', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              950: '#07192c',
+              900: '#0d2b49',
+              800: '#133e68',
+              700: '#1a548c',
+              600: '#246fb5',
+              100: '#e2effb',
+              50: '#f4f8fc'
+            },
+            accent: {
+              700: '#0f766e',
+              600: '#0d9488',
+              100: '#ccfbf1',
+              50: '#f0fdfa'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      direction: rtl;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #f6f8fb;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* خلفية تفاعلية مستمرة مع حركة الماوس في شاشة الدخول ومساحة العمل */
+    #interactiveBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* بطاقة مربعة بيضاء نظيفة */
+    .square-card {
+      aspect-ratio: 1 / 1;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .square-card:hover {
+      transform: translateY(-5px);
+      border-color: #cbd5e1;
+      box-shadow: 0 18px 34px -16px rgba(15, 23, 42, 0.16);
+    }
+
+    /* مكعب علوي صغير ملون بألوان هادئة */
+    .mini-cube {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      transition: transform 0.24s ease;
+    }
+    .group:hover .mini-cube {
+      transform: scale(1.07) rotate(-2deg);
+    }
+
+    @keyframes subtleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .svg-float {
+      animation: subtleFloat 2.6s ease-in-out infinite;
+    }
+
+    @keyframes panelEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .panel-enter {
+      animation: panelEnter 0.25s ease-out forwards;
+    }
+
+    /* حركة علامات الاستفهام فوق المتعلم الحائر */
+    @keyframes floatQLeft {
+      0%, 100% { transform: translate(0, 0) rotate(-10deg); opacity: 0.75; }
+      50% { transform: translate(-3px, -7px) rotate(-16deg); opacity: 1; }
+    }
+    @keyframes floatQTop {
+      0%, 100% { transform: translate(0, 0) rotate(5deg); opacity: 0.85; }
+      50% { transform: translate(1px, -9px) rotate(11deg); opacity: 1; }
+    }
+    @keyframes floatQRight {
+      0%, 100% { transform: translate(0, 0) rotate(11deg); opacity: 0.75; }
+      50% { transform: translate(4px, -6px) rotate(17deg); opacity: 1; }
+    }
+    .q-left { animation: floatQLeft 1.8s ease-in-out infinite; }
+    .q-top { animation: floatQTop 1.6s ease-in-out infinite 0.2s; }
+    .q-right { animation: floatQRight 1.9s ease-in-out infinite 0.45s; }
+
+    /* حركة تكدس النصوص */
+    @keyframes textShift {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+    .text-shift {
+      animation: textShift 1.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- خلفية تفاعلية مع الماوس -->
+  <canvas id="interactiveBgCanvas"></canvas>
+
+  <!-- إشعار غير معطل -->
+  <div id="toastNotice" class="fixed bottom-5 left-5 right-5 sm:right-auto sm:max-w-sm z-[120] hidden">
+    <div class="flex items-center justify-between gap-3 rounded-2xl bg-brand-950 text-white px-4 py-3 shadow-xl border border-white/15">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+        <span class="h-2.5 w-2.5 rounded-full bg-accent-600 shrink-0"></span>
+        <span id="toastMessage">تم التنفيذ</span>
+      </div>
+      <button type="button" onclick="dismissToast()" aria-label="إغلاق" class="text-white/70 hover:text-white text-xs font-extrabold px-2 py-1 cursor-pointer">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. واجهة الدخول التفاعلية (APQR + الاسم + كلمة المرور فقط)             -->
+  <!-- ===================================================================== -->
+  <section id="entryScreen" class="relative z-10 min-h-screen w-full flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md rounded-3xl bg-white/95 border border-slate-200/90 shadow-xl backdrop-blur-sm p-6 sm:p-8 panel-enter">
+      <!-- اسم البرنامج في الأعلى -->
+      <div class="text-center mb-7">
+        <div class="inline-flex items-center justify-center rounded-2xl bg-brand-900 text-white px-6 py-2.5 mb-3 shadow-sm">
+          <span class="text-3xl sm:text-4xl font-black tracking-wider">APQR</span>
+        </div>
+        <p class="text-xs sm:text-sm font-bold text-slate-600">
+          منصة تصميم ومراجعة العروض الأكاديمية
+        </p>
+      </div>
+
+      <!-- حقلا الاسم وكلمة المرور فقط -->
+      <form id="entryForm" onsubmit="handleEntrySubmit(event)" class="space-y-4" novalidate>
+        <div>
+          <label for="entryName" class="block text-sm font-extrabold text-slate-800 mb-1.5">
+            الاسم
+          </label>
+          <input
+            id="entryName"
+            type="text"
+            required
+            placeholder="أدخل الاسم"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 transition"
+          />
+        </div>
+
+        <div>
+          <label for="entryPassword" class="block text-sm font-extrabold text-slate-800 mb-1.5">
+            كلمة المرور
+          </label>
+          <input
+            id="entryPassword"
+            type="password"
+            required
+            placeholder="أدخل كلمة المرور"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 transition"
+          />
+        </div>
+
+        <p id="entryError" class="hidden text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+          يرجى إدخال الاسم وكلمة المرور للدخول.
+        </p>
+
+        <button
+          type="submit"
+          class="w-full rounded-xl bg-brand-900 hover:bg-brand-800 active:scale-[0.99] text-white font-black text-base py-3.5 px-5 shadow-md transition cursor-pointer"
+        >
+          دخول
+        </button>
+
+        <div class="text-center pt-1">
+          <button
+            type="button"
+            onclick="fillSampleCredentials()"
+            class="text-xs font-bold text-brand-700 hover:text-brand-900 underline underline-offset-4 cursor-pointer"
+          >
+            إدخال بيانات سريعة للتجربة
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. مساحة العمل الرئيسية (المربعات الستة + الصفحات الداخلية المستقلة)    -->
+  <!-- ===================================================================== -->
+  <div id="workspaceContainer" class="hidden relative z-10 min-h-screen flex flex-col">
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-2xs">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="openHomeSquares()"
+            class="flex items-center gap-2.5 text-right cursor-pointer group"
+          >
+            <span class="mini-cube !w-10 !h-10 !rounded-xl bg-sky-100 text-brand-900 font-black text-xs">
+              APQR
+            </span>
+            <div>
+              <div class="text-sm sm:text-base font-black text-brand-950">APQR</div>
+              <div id="activeUserLabel" class="text-[11px] font-bold text-slate-500"></div>
+            </div>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openHomeSquares()"
+            class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer"
+          >
+            الرئيسية
+          </button>
+
+          <button
+            type="button"
+            onclick="navigateBack()"
+            class="rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-900 border border-brand-200/70 px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer"
+          >
+            ← رجوع
+          </button>
+
+          <button
+            type="button"
+            onclick="returnToLoginScreen()"
+            class="rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3.5 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer"
+          >
+            تسجيل الخروج
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-9">
+
+      <!-- شبكة المربعات الستة الرئيسية (مربعات بيضاء + مكعب علوي صغير ملون + عناوين فقط) -->
+      <section id="sixCardsGridView" class="panel-enter">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+
+          <!-- 01: تحديد الفئة وسيناريو العرض -->
+          <button
+            type="button"
+            onclick="selectWorkspaceModule('scenario')"
+            class="square-card w-full rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-4 cursor-pointer group"
+          >
+            <div class="mini-cube bg-sky-100 text-sky-800">
+              <svg class="w-6 h-6 svg-float" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-brand-800 transition">
+              تحديد الفئة وسيناريو العرض
+            </h2>
+          </button>
+
+          <!-- 02: نظريات تصميم العروض -->
+          <button
+            type="button"
+            onclick="selectWorkspaceModule('theories')"
+            class="square-card w-full rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-4 cursor-pointer group"
+          >
+            <div class="mini-cube bg-indigo-100 text-indigo-800">
+              <svg class="w-6 h-6 svg-float" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                <path d="M8 7h8M8 11h6" />
+              </svg>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-brand-800 transition">
+              نظريات تصميم العروض
+            </h2>
+          </button>
+
+          <!-- 03: الأخطاء الشائعة والتشخيص -->
+          <button
+            type="button"
+            onclick="selectWorkspaceModule('errors')"
+            class="square-card w-full rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-4 cursor-pointer group"
+          >
+            <div class="mini-cube bg-rose-100 text-rose-700">
+              <svg class="w-6 h-6 svg-float" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.35-4.35" />
+                <path d="M11 8v3M11 14h.01" />
+              </svg>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-brand-800 transition">
+              الأخطاء الشائعة والتشخيص
+            </h2>
+          </button>
+
+          <!-- 04: المراجع الذكي بالذكاء الاصطناعي -->
+          <button
+            type="button"
+            onclick="selectWorkspaceModule('ai')"
+            class="square-card w-full rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-4 cursor-pointer group"
+          >
+            <div class="mini-cube bg-teal-100 text-teal-800">
+              <svg class="w-6 h-6 svg-float" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="6" width="16" height="13" rx="3" />
+                <path d="M12 2v4" />
+                <circle cx="9.5" cy="12.5" r="1.2" fill="currentColor" />
+                <circle cx="14.5" cy="12.5" r="1.2" fill="currentColor" />
+                <path d="M9.5 16c1.5 1 3.5 1 5 0" />
+              </svg>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-brand-800 transition">
+              المراجع الذكي بالذكاء الاصطناعي
+            </h2>
+          </button>
+
+          <!-- 05: الاختبار الذاتي التقييمي -->
+          <button
+            type="button"
+            onclick="selectWorkspaceModule('quiz')"
+            class="square-card w-full rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-4 cursor-pointer group"
+          >
+            <div class="mini-cube bg-amber-100 text-amber-800">
+              <svg class="w-6 h-6 svg-float" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="3" width="14" height="18" rx="2" />
+                <path d="m9 9 1.5 1.5L13 8" />
+                <path d="M9 14h6M9 17h4" />
+              </svg>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-brand-800 transition">
+              الاختبار الذاتي التقييمي
+            </h2>
+          </button>
+
+          <!-- 06: فكرة ونموذج العرض -->
+          <button
+            type="button"
+            onclick="selectWorkspaceModule('idea_model')"
+            class="square-card w-full rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-4 cursor-pointer group"
+          >
+            <div class="mini-cube bg-violet-100 text-violet-800">
+              <svg class="w-6 h-6 svg-float" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6M10 22h4" />
+                <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+              </svg>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-brand-800 transition">
+              فكرة ونموذج العرض
+            </h2>
+          </button>
+
+        </div>
+      </section>
+
+      <!-- عرض الوحدة الداخلية أو الصفحة المستقلة -->
+      <section id="moduleDetailView" class="hidden panel-enter">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/95 border border-slate-200 px-4 py-3 shadow-2xs">
+          <nav id="innerBreadcrumb" class="flex flex-wrap items-center gap-2 text-sm font-extrabold text-slate-800"></nav>
+          <button
+            type="button"
+            onclick="navigateBack()"
+            class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer"
+          >
+            ← رجوع
+          </button>
+        </div>
+
+        <div id="innerModuleContent"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /* =====================================================================
+     * 1. الفئات السبع المستهدفة (بدون باحثو الماجستير، مع وجود المرحلة الجامعية)
+     * ===================================================================== */
+    const AUDIENCE_CATEGORIES = [
+      {
+        id: 'university_stage',
+        title: 'المرحلة الجامعية',
+        badgeBg: 'bg-sky-100 text-sky-800',
+        peopleIcon: `
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12,3 2,8 12,13 22,8" />
+            <path d="M6 10.5v5c0 2 2.7 3.5 6 3.5s6-1.5 6-3.5v-5" />
+          </svg>
+        `,
+        structure: [
+          'شريحة افتتاحية بالعنوان واسم المقرر والهدف من العرض.',
+          'الإطار المفاهيمي أو خطوات العرض المنظمة في نقاط واضحة.',
+          'التحليل والتطبيق العملي المدعوم بأمثلة ومقارنات.',
+          'الخلاصة والتوصيات والمراجع العلمية الموثقة.'
+        ],
+        slideGuidance: [
+          'وازن بين الدقة العلمية والوضوح البصري في كل شريحة.',
+          'استخدم مخططات أو جداول مبسطة لتوضيح العلاقات والمقارنات.',
+          'احذف التكرار غير الوظيفي وحافظ على تباين مريح.'
+        ],
+        interactiveTips: [
+          { label: 'المواءمة الأكاديمية', text: 'تأكد أن كل شريحة تخدم هدفاً واضحاً ضمن تسلسل العرض.' },
+          { label: 'ترابط المخططات', text: 'اجعل اتجاه الأسهم منطقياً ومطابقاً للتسلسل الزمني.' },
+          { label: 'التدقيق العلمي', text: 'راجع المصطلحات والمصادر قبل العرض النهائي.' }
+        ]
+      },
+      {
+        id: 'graduates',
+        title: 'الخريجين',
+        badgeBg: 'bg-teal-100 text-teal-800',
+        peopleIcon: `
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="7.5" r="3.5" />
+            <path d="M6.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
+            <path d="M9.5 14.5 12 18l2.5-3.5" />
+          </svg>
+        `,
+        structure: [
+          'بطاقة تعريف مهنية تبرز التخصص والقدرات الأساسية.',
+          'عرض مشروع أو خبرة عملية (الموقف، التنفيذ، الأثر).',
+          'إبراز المهارات التطبيقية والعمل ضمن فريق.',
+          'الرؤية المهنية والخطوات العملية القادمة.'
+        ],
+        slideGuidance: [
+          'ركّز على الأثر العملي والنتائج القابلة للقياس والتوضيح.',
+          'اعتمد تصميماً هادئاً ومنظماً يعكس الجدية والوضوح.',
+          'التزم بالإطار الزمني المحدد بدقة دون إطالة.'
+        ],
+        interactiveTips: [
+          { label: 'إبراز الأثر', text: 'وضّح ما الذي تحقق أو تحسّن نتيجة عملك في كل مشروع.' },
+          { label: 'ضبط الزمن', text: 'وزّع وقتك على الشرائح بحيث لا تتجاوز المدة المحددة.' },
+          { label: 'وضوح الهوية', text: 'اجعل العناوين والبيانات مختصرة وسريعة القراءة.' }
+        ]
+      },
+      {
+        id: 'faculty',
+        title: 'أعضاء هيئة التدريس',
+        badgeBg: 'bg-indigo-100 text-indigo-800',
+        peopleIcon: `
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="8" r="3.5" />
+            <path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
+            <rect x="14.5" y="4.5" width="7" height="5.5" rx="1" />
+            <path d="M16 7h4" />
+          </svg>
+        `,
+        structure: [
+          'مقدمة توضح أهداف الجلسة وربطها بالمعرفة السابقة.',
+          'تقسيم المحتوى إلى محاور قصيرة تتخللها أمثلة وتطبيقات.',
+          'أسئلة نقاشية وتطبيقات صفية لتعزيز التفكير التحليلي.',
+          'خلاصة مركزة وتوجيه للقراءة أو التكليف التالي.'
+        ],
+        slideGuidance: [
+          'اجعل الشرائح نقاطاً بصرية داعمة لا نصاً مطولاً مكرراً لكلامك.',
+          'أبرز المفاهيم والمصطلحات المحورية بوضوح وتباين متزن.',
+          'حافظ على فراغ بصري مريح لتسهيل القراءة في القاعة.'
+        ],
+        interactiveTips: [
+          { label: 'ضبط الإيقاع', text: 'خصّص لكل شريحة فكرة واحدة واضحة لتفادي إرهاق الطلاب.' },
+          { label: 'التحقق البصري', text: 'جرّب العرض في وضع ملء الشاشة للتأكد من وضوح الخطوط.' },
+          { label: 'التفاعل الموجه', text: 'اطرح سؤالاً قصيراً قبل الانتقال إلى محور جديد.' }
+        ]
+      },
+      {
+        id: 'secondary_stage',
+        title: 'المرحلة الثانوية',
+        badgeBg: 'bg-amber-100 text-amber-800',
+        peopleIcon: `
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8.5" cy="9" r="3.2" />
+            <path d="M3.5 19.5c0-2.7 2.2-4.6 5-4.6s5 1.9 5 4.6" />
+            <circle cx="16.5" cy="9.5" r="2.8" />
+            <path d="M13.5 19.5c.4-2.2 2-3.7 3.8-3.7 1.8 0 3.3 1.4 3.7 3.7" />
+          </svg>
+        `,
+        structure: [
+          'مدخل مثير للتفكير يربط الدرس بمشكلة أو ظاهرة واقعية.',
+          'عرض المفاهيم والقوانين الأساسية في خطوات منطقية.',
+          'تطبيقات محلولة وأمثلة مقارنة لتعميق الفهم.',
+          'تقويم ختامي سريع وخلاصة لأهم القواعد.'
+        ],
+        slideGuidance: [
+          'استخدم عبارات مركزة وكلمات مفتاحية مع مخططات توضيحية.',
+          'وضّح العلاقات السببية والخطوات المتسلسلة بأسهم دقيقة.',
+          'تجنب تكديس النصوص الطويلة في شريحة واحدة.'
+        ],
+        interactiveTips: [
+          { label: 'التفكير التحليلي', text: 'اربط كل قاعدة بمثال تطبيقي مباشر يوضح طريقة الحل.' },
+          { label: 'عناصر التركيز', text: 'ميّز المصطلحات الأساسية بلون هادئ أو إطار واضح.' },
+          { label: 'مراجعة التسلسل', text: 'تأكد من ترتيب الخطوات من الأبسط إلى الأكثر تركيباً.' }
+        ]
+      },
+      {
+        id: 'middle_stage',
+        title: 'الإعدادية',
+        badgeBg: 'bg-emerald-100 text-emerald-800',
+        peopleIcon: `
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9.5" cy="9.5" r="3" />
+            <path d="M4.5 19.5c0-2.5 2.2-4.2 5-4.2s5 1.7 5 4.2" />
+            <circle cx="17" cy="10" r="2.5" />
+            <path d="M14.5 19.5c.3-1.9 1.6-3.2 3.2-3.2 1.6 0 2.9 1.2 3.2 3.2" />
+          </svg>
+        `,
+        structure: [
+          'تمهيد شيق يربط الفكرة بحياة الطالب اليومية.',
+          'شرح متدرج في خطوات مرقمة ومبسطة.',
+          'سؤال أو نشاط قصير للتحقق من الفهم.',
+          'خلاصة قصيرة لأهم النقاط.'
+        ],
+        slideGuidance: [
+          'استخدم خطاً واضحاً وعبارات قصيرة ومباشرة.',
+          'وضّح التسلسل الزمني أو المنطقي بأسهم واضحة.',
+          'تجنب المصطلحات الغامضة دون شرح مبسط.'
+        ],
+        interactiveTips: [
+          { label: 'تدرج الخطوات', text: 'قدّم الفكرة خطوة بخطوة حتى يسهل تتبعها.' },
+          { label: 'نشاط قصير', text: 'أضف سؤالاً سريعاً يختبر الفهم دون إطالة.' },
+          { label: 'وضوح الاتجاه', text: 'احرص أن تشير الأسهم في الاتجاه الصحيح للتسلسل.' }
+        ]
+      },
+      {
+        id: 'elementary_stage',
+        title: 'الابتدائية',
+        badgeBg: 'bg-violet-100 text-violet-800',
+        peopleIcon: `
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="9" r="3.5" />
+            <path d="M6.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
+            <circle cx="10.8" cy="8.5" r="0.6" fill="currentColor" />
+            <circle cx="13.2" cy="8.5" r="0.6" fill="currentColor" />
+          </svg>
+        `,
+        structure: [
+          'عنوان واضح ومبهج يحدد موضوع الشريحة.',
+          'فكرة واحدة بسيطة في كل شريحة.',
+          'مثال ملموس ونشاط سهل التطبيق.',
+          'خاتمة قصيرة وواضحة.'
+        ],
+        slideGuidance: [
+          'استخدم خطاً كبيراً ومقروءاً وكلمات قليلة جداً.',
+          'اعتمد صوراً وأمثلة واضحة مرتبطة بالفكرة مباشرة.',
+          'اترك فراغاً بصرياً مريحاً وتجنب الازدحام.'
+        ],
+        interactiveTips: [
+          { label: 'فكرة لكل شريحة', text: 'تجنب جمع أكثر من فكرة جديدة في شريحة واحدة.' },
+          { label: 'أمثلة ملموسة', text: 'استخدم أمثلة قريبة من البيئة المدرسية والمنزلية.' },
+          { label: 'بساطة الشكل', text: 'ابتعد عن التفاصيل الكثيرة التي تشتت نظر الطفل.' }
+        ]
+      },
+      {
+        id: 'kindergarten',
+        title: 'رياض الأطفال',
+        badgeBg: 'bg-rose-100 text-rose-800',
+        peopleIcon: `
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="10" r="3.8" />
+            <path d="M6.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
+            <circle cx="6.5" cy="5.5" r="1.5" />
+            <circle cx="17.5" cy="5.5" r="1.5" />
+          </svg>
+        `,
+        structure: [
+          'مشهد بصري بسيط يرتبط بقصة أو مفهوم واحد.',
+          'نشاط حركي أو لفظي قصير بإشراف المعلم.',
+          'إعادة لطيفة تثبت الفكرة بهدوء.',
+          'نهاية قصيرة وواضحة.'
+        ],
+        slideGuidance: [
+          'اجعل الصورة والرمز الأساس مع نصوص قصيرة جداً أو عناوين بسيطة.',
+          'استخدم ألواناً مريحة وخلفية هادئة غير مشتتة.',
+          'حافظ على قصر مدة كل مشهد.'
+        ],
+        interactiveTips: [
+          { label: 'الصورة أولاً', text: 'اجعل الصورة أو الرمز في مركز الاهتمام البصري.' },
+          { label: 'إشراف المعلم', text: 'صمّم الشريحة لتدعم الحوار والنشاط المباشر مع الأطفال.' },
+          { label: 'هدوء العناصر', text: 'تجنب الحركات السريعة أو العناصر المتداخلة.' }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+     * 2. نظريات تصميم العروض العشر
+     * ===================================================================== */
+    const PRESENTATION_THEORIES = [
+      {
+        id: 'cognitive_load',
+        num: '01',
+        title: 'نظرية الحمل المعرفي',
+        badgeBg: 'bg-sky-100 text-sky-800',
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+        explanation: 'تقوم نظرية الحمل المعرفي (Sweller) على أن سعة الذاكرة العاملة محدودة، لذا يجب إدارة الجهد الذهني المطلوب من المتعلم أثناء قراءة الشرائح وفهمها.',
+        principles: [
+          'تقليل الحمل الدخيل الناتج عن الزوائد والتشتيت.',
+          'تنظيم المحتوى في وحدات قصيرة مترابطة سهلة الاستيعاب.',
+          'مواءمة مستوى التفاصيل مع خبرة المتعلم.'
+        ],
+        slideApplication: 'خصّص كل شريحة لفكرة واحدة واضحة، واحذف النصوص والرموز غير الضرورية التي تستهلك الانتباه.'
+      },
+      {
+        id: 'multimedia',
+        num: '02',
+        title: 'التعلم بالوسائط المتعددة',
+        badgeBg: 'bg-indigo-100 text-indigo-800',
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m7 13 3-3 2 2 3-3 2 2"/></svg>`,
+        explanation: 'توضح نظرية التعلم بالوسائط المتعددة (Mayer) أن الفهم يكون أعمق عندما تُدمج الكلمات والرسوم التوضيحية بعلاقة واضحة ومدروسة بدلاً من النص وحده.',
+        principles: [
+          'وضع النص التوضيحي قريباً من العنصر البصري المرتبط به (التجاور المكاني).',
+          'الربط المباشر بين الرسم والفكرة المشروحة.',
+          'تجنب الحشو النصي الطويل المكرر.'
+        ],
+        slideApplication: 'ضع التسمية أو التفسير بجوار المخطط أو الشكل الذي يوضحه مباشرة.'
+      },
+      {
+        id: 'dual_coding',
+        num: '03',
+        title: 'نظرية الترميز المزدوج',
+        badgeBg: 'bg-teal-100 text-teal-800',
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="7" height="12" rx="1.5"/><rect x="14" y="6" width="7" height="12" rx="1.5"/><path d="M10 12h4"/></svg>`,
+        explanation: 'تفترض نظرية الترميز المزدوج (Paivio) وجود مسارين متكاملين للمعالجة الذهنية: مسار لفظي للمفاهيم والكلمات، ومسار بصري للأشكال والصور.',
+        principles: [
+          'تكامل المسار اللفظي مع المسار البصري.',
+          'اختيار رموز ومخططات تعبر بدقة عن الفكرة.',
+          'تجنب تشتيت العين بعناصر متنافسة.'
+        ],
+        slideApplication: 'ادعم المصطلح أو الفكرة الأساسية بمخطط أو رمز بصري واضح يكمل المعنى.'
+      },
+      {
+        id: 'metacognition',
+        num: '04',
+        title: 'نظرية ما وراء المعرفة',
+        badgeBg: 'bg-amber-100 text-amber-800',
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>`,
+        explanation: 'تعني ما وراء المعرفة (Flavell) وعي الفرد بعمليات تفكيره ومراقبته لفهمه وتقويمه لقراراته أثناء تصميم العرض ومراجعته.',
+        principles: [
+          'التخطيط الواعي لبنية العرض قبل البدء.',
+          'مراقبة الفهم والوضوح أثناء الإعداد والمراجعة.',
+          'تقويم القرارات والتعديلات بناءً على مبررات وأدلة.'
+        ],
+        slideApplication: 'راجع كل تعديل تقترحه واسأل: لماذا قبلت هذا التعديل؟ وهل يخدم وضوح الفكرة وصحتها؟'
+      },
+      {
+        id: 'gestalt',
+        num: '05',
+        title: 'مبادئ الجشطلت البصرية',
+        badgeBg: 'bg-violet-100 text-violet-800',
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>`,
+        explanation: 'تفسر مبادئ الجشطلت كيف يدرك المتعلم العناصر البصرية ككل منظم، مما يساعد على ترتيب الشرائح بوضوح واتساق.',
+        principles: [
+          'القرب المكاني بين العناصر المترابطة.',
+          'التشابه في الشكل أو التنسيق للعناصر ذات الوظيفة الواحدة.',
+          'الوضوح البصري والتباين المريح للعين.'
+        ],
+        slideApplication: 'قرّب العناصر المرتبطة معاً واترك مسافات فاصلة كافية بين المجموعات المختلفة.'
+      },
+      {
+        id: 'constructivism',
+        num: '06',
+        title: 'النظرية البنائية',
+        badgeBg: 'bg-emerald-100 text-emerald-800',
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14"/><path d="M8 20v-6h8v6"/><path d="M10 14V8h4v6"/></svg>`,
+        explanation: 'تقوم البنائية على أن المتعلم يبني المعنى بفاعلية عبر ربط المعلومات الجديدة بخبراته السابقة والتطبيق والمقارنة.',
+        principles: [
+          'الانطلاق من خبرات المتعلم ومعرفته السابقة.',
+          'توفير أمثلة ومقارنات تطبيقية حية.',
+          'تشجيع الفهم والتحليل الذاتي للمحتوى.'
+        ],
+        slideApplication: 'ابدأ بمثال أو سؤال مألوف ثم انتقل إلى المفهوم والتطبيق خطوة بخطوة.'
+      },
+      {
+        id: 'bloom_revised',
+        num: '07',
+        title: 'تصنيف بلوم المعدل',
+        badgeBg: 'bg-rose-100 text-rose-800',
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M7 20v-5h10v5"/><path d="M9 15v-5h6v5"/><path d="M11 10V5h2v5"/></svg>`,
+        explanation: 'يرتب المستويات المعرفية للتعلم (التذكر، الفهم، التطبيق، التحليل، التقويم، الإبداع) لضبط وضوح الأهداف والأنشطة في العرض.',
+        principles: [
+          'تحديد المستوى المعرفي المستهدف بدقة.',
+          'مواءمة الشرائح والأنشطة مع هذا المستوى.',
+          'تجنب الخلط بين المستويات أو تسميتها بغير دقتها.'
+        ],
+        slideApplication: 'تأكد أن نشاط الشريحة أو سؤالها يعبر فعلياً عن المستوى المعرفي المقصود.'
+      },
+      {
+        id: 'extraneous_attention',
+        num: '08',
+        title: 'العبء الدخيل والانتباه',
+        badgeBg: 'bg-cyan-100 text-cyan-800',
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>`,
+        explanation: 'يركز على توجيه انتباه المشاهد نحو الفكرة الرئيسة وتقليل العناصر أو المؤثرات الدخيلة التي تشتت التركيز.',
+        principles: [
+          'إبراز الفكرة المحورية وعناوين التركيز.',
+          'حذف التفاصيل الهامشية المشتتة.',
+          'الحفاظ على هدوء الخلفية وتوازن العناصر.'
+        ],
+        slideApplication: 'استخدم عناوين واضحة وكلمات تركيز محددة توجه النظر إلى الفكرة الأساسية.'
+      },
+      {
+        id: 'useful_repetition',
+        num: '09',
+        title: 'التكرار المفيد والتلخيص',
+        badgeBg: 'bg-orange-100 text-orange-800',
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
+        explanation: 'يميز بين التكرار الهادف الذي يرسخ الفكرة الجوهرية في الخلاصة وبين التكرار العشوائي أو غير الوظيفي الذي يسبب الملل والتشتت.',
+        principles: [
+          'التمييز بين التكرار الداعم للفهم والتكرار الزائد.',
+          'إعادة صياغة الفكرة الرئيسة في الملخص بوضوح.',
+          'إزالة الكلمات أو العبارات المكررة بلا فائدة.'
+        ],
+        slideApplication: 'احذف الكلمات المكررة سهواً، واكتفِ بإبراز الفكرة الرئيسة في الملخص عند الحاجة.'
+      },
+      {
+        id: 'motivation_attention',
+        num: '10',
+        title: 'الدافعية وجذب الانتباه',
+        badgeBg: 'bg-lime-100 text-lime-800',
+        icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6z"/></svg>`,
+        explanation: 'تبرز أهمية جذب انتباه المتعلم والحفاظ على اهتمامه من خلال وضوح القيمة، وتنوع الأمثلة، وسهولة متابعة العرض.',
+        principles: [
+          'إبراز أهمية الموضوع وفائدته العملية.',
+          'تنويع العرض بين الفكرة والمثال والنشاط القصير.',
+          'تجنب الإطالة المملة أو التعقيد غير المبرر.'
+        ],
+        slideApplication: 'ابدأ بفكرة أو تساؤل يثير الاهتمام، وحافظ على وضوح المسار حتى نهاية العرض.'
+      }
+    ];
+
+    /* =====================================================================
+     * 3. برومبت المراجع الذكي وأفكار العروض المقترحة
+     * ===================================================================== */
+    const AI_EVAL_PROMPT = `أنت مساعد أكاديمي لمراجعة العروض التقديمية والمحاضرات وفق إطار (APQR).
+افحص المحتوى المقدم بدقة دون اختلاق مصادر أو معلومات غير موجودة.
+
+اعرض المراجعة في جدول منظم يحتوي على الأعمدة التالية:
+1. العنصر أو الموضع
+2. الفئة (دقة علمية / تنظيم وترابط / تصميم بصري وتركيز / زمن وملاءمة)
+3. الملاحظة أو المشكلة
+4. التصحيح المقترح
+5. حالة التحقق والمصدر (أو "يحتاج تحقق من مصدر")
+6. القرار المقترح (قبول / مراجعة / تعليق)
+
+قواعد مهمة:
+- لا تخترع مراجع أو أرقام أو ادعاءات غير واردة.
+- صرّح بوضوح عند نقص المعلومات أو عدم كفاية الدليل.
+- لا تطلب بيانات شخصية أو حساسة.`;
+
+    const IDEA_SUGGESTIONS = [
+      {
+        title: 'كيف تبني عرضاً تقديمياً واضحاً دون إرهاق الحضور؟',
+        audience: 'المرحلة الجامعية وأعضاء هيئة التدريس',
+        slides: [
+          '1. الهدف من العرض والرسالة الأساسية',
+          '2. تقليل الزحام النصي والبصري',
+          '3. مثال عملي يوضح الفكرة بوضوح',
+          '4. الخلاصة وأهم نقطة للمراجعة'
+        ]
+      },
+      {
+        title: 'ضبط التسلسل المنطقي والأسهم في شرح الخطوات',
+        audience: 'المرحلة الثانوية والإعدادية',
+        slides: [
+          '1. نقطة البداية والفكرة المحورية',
+          '2. تسلسل الخطوات وفق الترتيب الصحيح',
+          '3. مقارنة قبل الضبط وبعده',
+          '4. ملخص ختامي مركز'
+        ]
+      },
+      {
+        title: 'مراجعة العروض بالذكاء الاصطناعي بوعي وتحقق',
+        audience: 'المرحلة الجامعية والخريجين',
+        slides: [
+          '1. دور المساعد الذكي في الفحص الأولي',
+          '2. التحقق من المصادر والدقة العلمية',
+          '3. اتخاذ قرار مراجعة مسؤول',
+          '4. قائمة فحص نهائية قبل العرض'
+        ]
+      },
+      {
+        title: 'تناسق الألوان وعناصر التركيز في الشرائح التعليمية',
+        audience: 'جميع الفئات',
+        slides: [
+          '1. اختيار ألوان متناسقة وتباين واضح',
+          '2. توظيف عناوين وكلمات التركيز',
+          '3. دمج النص بالرسم بانسجام',
+          '4. مراجعة العرض قبل التقديم'
+        ]
+      }
+    ];
+
+    /* =====================================================================
+     * 4. الأسئلة الأربعون: 20 صح وخطأ + 20 اختيار من متعدد
+     * ===================================================================== */
+    const TRUE_FALSE_20 = [
+      { id: 1, q: 'يساعد تقليل العناصر الزائدة في الشريحة على تخفيف الحمل المعرفي وزيادة التركيز.', ans: true, exp: 'صحيح؛ تقليل المشتتات يخفف الضغط على الذاكرة العاملة ويدعم التركيز.' },
+      { id: 2, q: 'من الأفضل ملء كل شريحة بفقرات طويلة جداً ليقرأها الحضور أثناء العرض.', ans: false, exp: 'خطأ؛ النصوص الطويلة تشتت الانتباه وتضعف وضوح العرض البصري.' },
+      { id: 3, q: 'يُعد "التطبيق" المستوى الثالث في تصنيف بلوم المعدل.', ans: true, exp: 'صحيح؛ الترتيب الصحيح هو: تذكر، فهم، تطبيق، تحليل، تقويم، إبداع.' },
+      { id: 4, q: 'الاعتماد على اللون وحده لتمييز المعلومات يضمن وضوحاً كافياً لجميع المتعلمين.', ans: false, exp: 'خطأ؛ يُفضل دعم التمييز بالوضوح والرموز أو العناوين وعدم الاعتماد على اللون وحده.' },
+      { id: 5, q: 'تعارض اتجاه السهم مع التسلسل الزمني قد يسبب التباساً في فهم المراحل.', ans: true, exp: 'صحيح؛ اتجاه الأسهم يجب أن يطابق التسلسل الزمني أو المنطقي.' },
+      { id: 6, q: 'التكرار غير الوظيفي لكلمة أو عبارة داخل الشريحة يُعد من الأخطاء التنظيمية أو اللغوية.', ans: true, exp: 'صحيح؛ التكرار غير المقصود أو غير الوظيفي يضعف وضوح العرض.' },
+      { id: 7, q: 'تساعد مبادئ الجشطلت على تنظيم العناصر البصرية عبر القرب والتشابه والوضوح.', ans: true, exp: 'صحيح؛ مبادئ الجشطلت تنظم إدراك العناصر البصرية داخل الشريحة.' },
+      { id: 8, q: 'عندما يقترح الذكاء الاصطناعي تعديلاً علمياً بلا مصدر، يجب قبوله فوراً دون تحقق.', ans: false, exp: 'خطأ؛ التحقق من المصدر والموثوقية خطوة أساسية قبل اعتماد التعديل.' },
+      { id: 9, q: 'يختلف تصميم العرض لطلاب المرحلة الابتدائية عن طلاب المرحلة الجامعية.', ans: true, exp: 'صحيح؛ يختلف أسلوب العرض والعمق والوسائط باختلاف الفئة المستهدفة.' },
+      { id: 10, q: 'مبدأ التجاور المكاني يدعم وضع الشرح أو التسمية قريباً من العنصر المرتبط به.', ans: true, exp: 'صحيح؛ قرب الشرح من الرسم يقلل التنقل البصري ويسهل الفهم.' },
+      { id: 11, q: 'تناسب الزمن المخصص مع عدد الشرائح ومحتواها يساعد على ضبط إيقاع العرض.', ans: true, exp: 'صحيح؛ المواءمة الزمنية تمنع الإطالة أو التسرع غير المناسب.' },
+      { id: 12, q: 'يمكن نسبة أي نظرية أو معلومة إلى مصدر دون التحقق من دقته.', ans: false, exp: 'خطأ؛ الدقة العلمية تتطلب التحقق من المرجع ونسبته بدقة.' },
+      { id: 13, q: 'تشمل ما وراء المعرفة مراقبة المتعلم لفهمه وتقويمه لقراراته أثناء المراجعة.', ans: true, exp: 'صحيح؛ ما وراء المعرفة تعزز الوعي وضبط القرار أثناء المراجعة.' },
+      { id: 14, q: 'عروض رياض الأطفال تعتمد أساساً على النصوص الطويلة والجداول الكثيفة.', ans: false, exp: 'خطأ؛ رياض الأطفال تعتمد على الصور والرموز البسيطة والأنشطة القصيرة.' },
+      { id: 15, q: 'تشجع النظرية البنائية المتعلم على ربط المعلومات الجديدة بالخبرات والتطبيق.', ans: true, exp: 'صحيح؛ البنائية تركز على بناء المعنى عبر التفاعل والتطبيق.' },
+      { id: 16, q: 'تساعد عناوين وكلمات التركيز على توجيه انتباه المشاهد نحو الفكرة الرئيسة.', ans: true, exp: 'صحيح؛ عناصر التركيز تبرز النقاط المحورية وتوضح البنية.' },
+      { id: 17, q: 'يركز الترميز المزدوج على التكامل بين المعالجة اللفظية والمعالجة البصرية.', ans: true, exp: 'صحيح؛ التكامل بين اللفظي والبصري يدعم الفهم والاستدعاء.' },
+      { id: 18, q: 'مراجعة الشريحة بعد التصدير أو في وضع العرض لا تفيد في اكتشاف مشاكل الظهور.', ans: false, exp: 'خطأ؛ الفحص في وضع العرض يكشف مشاكل التنسيق والظهور قبل التقديم.' },
+      { id: 19, q: 'التكرار المفيد يختلف عن التكرار العشوائي لأنه يخدم التنظيم أو التلخيص الهادف.', ans: true, exp: 'صحيح؛ التكرار المفيد يخدم الفهم والترسيخ دون حشو زائد.' },
+      { id: 20, q: 'الذكاء الاصطناعي أداة مساعدة للمراجعة ولا يغني عن التحقق والقرار المسؤول.', ans: true, exp: 'صحيح؛ المراجع يظل مسؤولاً عن التحقق من الصحة والقرار النهائي.' }
+    ];
+
+    const MULTIPLE_CHOICE_20 = [
+      { id: 21, q: 'أي عنصر يُعد أساسياً لوضوح الشريحة وسهولة متابعتها؟', opts: ['وضوح الفكرة وتسلسل العناصر', 'تكديس نصوص طويلة متداخلة', 'ألوان متنافرة ذات تباين ضعيف', 'غياب العناوين والفواصل'], ans: 0, exp: 'وضوح الفكرة والتسلسل المنطقي هما الأساس في وضوح الشريحة.' },
+      { id: 22, q: 'ترتبط نظرية الحمل المعرفي بشكل مباشر بـ:', opts: ['سعة الذاكرة العاملة وتنظيم العبء', 'حسابات الفلك فقط', 'قوانين الجاذبية', 'قواعد الإملاء وحدها'], ans: 0, exp: 'تركز نظرية الحمل المعرفي على إدارة عبء الذاكرة العاملة أثناء التعلم.' },
+      { id: 23, q: 'إذا كان السهم يشير بعكس التسلسل الزمني في مخطط خطوات، فالإجراء المناسب هو:', opts: ['تعديل اتجاه السهم ليطابق التسلسل الزمني', 'تركه دون تغيير', 'حذف العنوان الرئيسي', 'زيادة الخطوط العشوائية'], ans: 0, exp: 'يجب ضبط اتجاه السهم ليتوافق مع التسلسل الزمني الصحيح.' },
+      { id: 24, q: 'أي فئة تركز أكثر على الكفاءات العملية والنتائج الملموسة في العروض المهنية؟', opts: ['الخريجين', 'الجداول الفلكية', 'الموسيقى التصويرية', 'إعلانات التسوق'], ans: 0, exp: 'الخريجون يبرزون المهارات والنتائج والخبرات العملية بوضوح.' },
+      { id: 25, q: 'يؤكد مبدأ التجاور المكاني في الوسائط المتعددة على:', opts: ['وضع الشرح قريباً من العنصر المرتبط به', 'فصل الشرح عن الرسم تماماً', 'تصغير النص إلى حد يصعب قراءته', 'إضافة صور غير مرتبطة'], ans: 0, exp: 'القرب المكاني يقلل جهد التنقل البصري ويعزز الفهم.' },
+      { id: 26, q: 'ما المقصود بالتكرار غير الوظيفي في الشريحة؟', opts: ['تكرار كلمة أو عنصر بلا فائدة أو حاجة', 'تلخيص الفكرة في الخاتمة', 'ترقيم الخطوات المتتابعة', 'استخدام عناوين واضحة'], ans: 0, exp: 'التكرار غير الوظيفي زيادة لا تخدم المعنى أو التنظيم.' },
+      { id: 27, q: 'أي ممارسة تمثل استخداماً مسؤولاً للذكاء الاصطناعي في مراجعة العروض؟', opts: ['التحقق من الاقتراحات ومصادرها قبل اعتمادها', 'قبول كل شيء دون فحص', 'مشاركة بيانات سرية دون إذن', 'تجاهل سياق الجمهور'], ans: 0, exp: 'التحقق من صحة الاقتراح ومصدره ضروري للمراجعة المسؤولة.' },
+      { id: 28, q: 'القرب والتشابه والوضوح البصري من مفاهيم:', opts: ['مبادئ الجشطلت البصرية', 'الجبر الخطي', 'الكيمياء العضوية', 'البرمجة الشبكية'], ans: 0, exp: 'تُعد هذه المبادئ من أسس تنظيم الإدراك في الجشطلت.' },
+      { id: 29, q: 'عند وجود تباين ضعيف بين النص والخلفية، فإن المعالجة الأنسب هي:', opts: ['تحسين التباين واختيار ألوان واضحة ومريحة', 'تقليل وضوح الخط أكثر', 'إضافة خلفية مشوشة', 'إخفاء العنوان'], ans: 0, exp: 'رفع التباين يجعل النص مقروءاً ومريحاً للعين.' },
+      { id: 30, q: 'أي ترتيب يمثل مستويات تصنيف بلوم المعدل؟', opts: ['تذكر، فهم، تطبيق، تحليل، تقويم، إبداع', 'إبداع، تقويم، تحليل، تطبيق، فهم، تذكر', 'تطبيق، تذكر، فهم، تحليل، تقويم، إبداع', 'فهم، تذكر، إبداع، تحليل، تقويم، تطبيق'], ans: 0, exp: 'هذا هو التسلسل الصحيح لمستويات تصنيف بلوم المعدل.' },
+      { id: 31, q: 'تساعد كلمات وعناوين التركيز في الشريحة على:', opts: ['إبراز الفكرة المحورية وتوجيه الانتباه', 'إطالة الجمل بلا هدف', 'إخفاء التسلسل', 'حذف العناصر المهمة'], ans: 0, exp: 'عناوين وكلمات التركيز توجه الانتباه نحو النقاط الجوهرية.' },
+      { id: 32, q: 'عند إعداد عرض لطلاب المرحلة الابتدائية يُنصح بـ:', opts: ['صور واضحة وأفكار بسيطة وأمثلة قريبة', 'مصطلحات معقدة وجداول كثيفة', 'فقرات مطولة جداً', 'تجاهل الأمثلة البصرية'], ans: 0, exp: 'البساطة والوضوح البصري والأمثلة القريبة تناسب المرحلة الابتدائية.' },
+      { id: 33, q: 'تساعد مقارنة (الخطأ والصح) جنباً إلى جنب على:', opts: ['توضيح الفرق والوصول للمعالجة الصحيحة بوضوح', 'إخفاء الأخطاء', 'زيادة الحشو', 'تجاوز المراجعة'], ans: 0, exp: 'المقارنة المباشرة تبرز الفرق وتوضح المعالجة بوضوح.' },
+      { id: 34, q: 'أي حالة تشير إلى خلل في التنظيم أو التسلسل؟', opts: ['تضارب اتجاه الأسهم أو تشتت العناصر', 'تسلسل واضح ومنظم', 'عناوين دالة ومرتبة', 'تباين مريح'], ans: 0, exp: 'تضارب الأسهم وتشتت العناصر يعكسان خللاً في التنظيم.' },
+      { id: 35, q: 'يرتبط مفهوم ما وراء المعرفة بـ:', opts: ['مراقبة الفرد لتفكيره وتقويمه لقراراته', 'الحفظ الآلي دون فهم', 'تغيير الخط فقط', 'تجاهل التغذية الراجعة'], ans: 0, exp: 'ما وراء المعرفة تعني الوعي والمراقبة والتقويم الذاتي.' },
+      { id: 36, q: 'إذا كان الوقت المخصص للعرض محدوداً جداً، فمن الأفضل:', opts: ['التركيز على الأفكار الجوهرية وتقليل الحشو', 'الإسراع المخل دون توقف', 'إضافة شرائح إضافية كثيرة', 'حذف الخاتمة والنتائج'], ans: 0, exp: 'التركيز على الجوهر ومواءمة المحتوى يحل ضيق الوقت بفعالية.' },
+      { id: 37, q: 'يعبر الترميز المزدوج عن التكامل بين:', opts: ['المسار اللفظي والمسار البصري', 'الخط الصغير واللون الباهت', 'التكرار العشوائي والازدحام', 'الغموض ونقص الدليل'], ans: 0, exp: 'الترميز المزدوج يجمع بين المعالجة اللفظية والبصرية.' },
+      { id: 38, q: 'تساعد الدافعية والانتباه في العرض التقديمي على:', opts: ['جذب اهتمام الجمهور والحفاظ على متابعته', 'زيادة الازدحام البصري', 'إطالة النصوص بلا فائدة', 'إخفاء الهدف'], ans: 0, exp: 'تنظيم العرض وربطه بالهدف يحافظ على الانتباه والدافعية.' },
+      { id: 39, q: 'تتجلى الأمانة والدقة العلمية في مراجعة العروض عبر:', opts: ['التحقق من صحة المعلومات والمصادر ونسبتها بدقة', 'نسبة معلومة لغير مصدرها', 'تغيير الحقائق دون دليل', 'إهمال المراجعة'], ans: 0, exp: 'الدقة العلمية تقتضي التحقق من صحة المعلومات وتوثيق مصادرها.' },
+      { id: 40, q: 'يُعد التكرار مفيداً عندما يكون:', opts: ['موظفاً لتثبيت فكرة محورية أو تلخيص منظم', 'تكراراً عشوائياً يسبب التشتت', 'حشواً لغوياً بلا معنى', 'بديلاً عن وضوح الفكرة'], ans: 0, exp: 'التكرار المفيد يخدم التوضيح والترسيخ دون حشو أو تشتيت.' }
+    ];
+
+    /* =====================================================================
+     * 5. إدارة الحالة والمؤقتات
+     * ===================================================================== */
+    const state = {
+      userName: '',
+      currentModule: null,
+      selectedCategoryId: null,
+      selectedTheoryId: null,
+      fixedErrors: {
+        overtime: false,
+        colors: false,
+        confusion: false,
+        textOverload: false,
+        arrowsRepetition: false,
+        scientificAccuracy: false
+      },
+      overtimeSec: 38,
+      answers: {},
+      ideaCursor: 0,
+      starterWords: 'عرض واضح',
+      starterOutline: {
+        heading: 'عرض تقديمي حول: عرض واضح',
+        items: [
+          '1. المدخل: لماذا يهم «عرض واضح» وما الهدف الأساسي؟',
+          '2. العناصر الجوهرية: أفكار مركزة وتنظيم منطقي لـ «عرض واضح».',
+          '3. التطبيق العملي: مثال يوضح «عرض واضح» خطوة بخطوة.',
+          '4. الخلاصة: مراجعة سريعة لأهم نقطة قبل التقديم.'
+        ]
+      }
+    };
+
+    let timerHandle = null;
+    let toastHandle = null;
+
+    /* =====================================================================
+     * 6. الإشعارات والنسخ
+     * ===================================================================== */
+    function showToast(message) {
+      const box = document.getElementById('toastNotice');
+      const txt = document.getElementById('toastMessage');
+      if (!box || !txt) return;
+      txt.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(toastHandle);
+      toastHandle = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2700);
+    }
+
+    function dismissToast() {
+      const box = document.getElementById('toastNotice');
+      if (box) box.classList.add('hidden');
+    }
+
+    function copyTextValue(val, doneMsg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(val).then(() => showToast(doneMsg)).catch(() => legacyCopy(val, doneMsg));
+        } else {
+          legacyCopy(val, doneMsg);
+        }
+      } catch (e) {
+        legacyCopy(val, doneMsg);
+      }
+    }
+
+    function legacyCopy(val, doneMsg) {
+      try {
+        const area = document.createElement('textarea');
+        area.value = val;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+        showToast(doneMsg);
+      } catch (e) {
+        showToast('تعذر النسخ تلقائياً.');
+      }
+    }
+
+    /* =====================================================================
+     * 7. الخلفية التفاعلية المستمرة مع حركة الماوس
+     * ===================================================================== */
+    function initInteractiveCanvas() {
+      const canvas = document.getElementById('interactiveBgCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      const pointer = {
+        x: w * 0.5,
+        y: h * 0.45,
+        active: false
+      };
+
+      const dotCount = Math.min(55, Math.max(24, Math.floor((w * h) / 28000)));
+      const dots = [];
+
+      for (let i = 0; i < dotCount; i++) {
+        dots.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 2 + 1.4
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          pointer.x = e.touches[0].clientX;
+          pointer.y = e.touches[0].clientY;
+          pointer.active = true;
+        }
+      }, { passive: true });
+
+      function renderFrame() {
+        ctx.clearRect(0, 0, w, h);
+
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, '#f4f8fc');
+        bgGrad.addColorStop(0.5, '#f8fafc');
+        bgGrad.addColorStop(1, '#f0f7f6');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const auraX = pointer.active ? pointer.x : w * 0.5;
+        const auraY = pointer.active ? pointer.y : h * 0.4;
+        const aura = ctx.createRadialGradient(auraX, auraY, 12, auraX, auraY, 230);
+        aura.addColorStop(0, 'rgba(36, 111, 181, 0.10)');
+        aura.addColorStop(0.6, 'rgba(13, 148, 136, 0.05)');
+        aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(auraX, auraY, 230, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let i = 0; i < dots.length; i++) {
+          const p = dots[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          if (pointer.active) {
+            const dx = pointer.x - p.x;
+            const dy = pointer.y - p.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 165 && dist > 1) {
+              p.x += (dx / dist) * 0.65;
+              p.y += (dy / dist) * 0.65;
+            }
+          }
+
+          ctx.fillStyle = 'rgba(19, 62, 104, 0.24)';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let j = i + 1; j < dots.length; j++) {
+            const q = dots[j];
+            const d = Math.hypot(p.x - q.x, p.y - q.y);
+            if (d < 120) {
+              ctx.strokeStyle = `rgba(36, 111, 181, ${(1 - d / 120) * 0.11})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    /* =====================================================================
+     * 8. الدخول والتنقل بين الشاشات
+     * ===================================================================== */
+    function fillSampleCredentials() {
+      const nameEl = document.getElementById('entryName');
+      const passEl = document.getElementById('entryPassword');
+      const errEl = document.getElementById('entryError');
+      if (nameEl) nameEl.value = 'مستخدم APQR';
+      if (passEl) passEl.value = '123456';
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    function handleEntrySubmit(e) {
+      if (e) e.preventDefault();
+      const nameEl = document.getElementById('entryName');
+      const passEl = document.getElementById('entryPassword');
+      const errEl = document.getElementById('entryError');
+
+      const nameVal = nameEl ? nameEl.value.trim() : '';
+      const passVal = passEl ? passEl.value.trim() : '';
+
+      if (!nameVal || !passVal) {
+        if (errEl) errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+      state.userName = nameVal;
+
+      const userLabel = document.getElementById('activeUserLabel');
+      if (userLabel) userLabel.textContent = nameVal;
+
+      const entrySec = document.getElementById('entryScreen');
+      const wsContainer = document.getElementById('workspaceContainer');
+      if (entrySec) entrySec.classList.add('hidden');
+      if (wsContainer) wsContainer.classList.remove('hidden');
+
+      openHomeSquares();
+      showToast(`مرحباً بك يا ${nameVal}`);
+    }
+
+    function returnToLoginScreen() {
+      stopOvertimeClock();
+      state.currentModule = null;
+      state.selectedCategoryId = null;
+      state.selectedTheoryId = null;
+
+      const wsContainer = document.getElementById('workspaceContainer');
+      const entrySec = document.getElementById('entryScreen');
+      const passEl = document.getElementById('entryPassword');
+      if (wsContainer) wsContainer.classList.add('hidden');
+      if (entrySec) entrySec.classList.remove('hidden');
+      if (passEl) passEl.value = '';
+    }
+
+    function openHomeSquares() {
+      stopOvertimeClock();
+      state.currentModule = null;
+      state.selectedCategoryId = null;
+      state.selectedTheoryId = null;
+
+      const gridView = document.getElementById('sixCardsGridView');
+      const detailView = document.getElementById('moduleDetailView');
+      if (gridView) gridView.classList.remove('hidden');
+      if (detailView) detailView.classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateBack() {
+      if (state.currentModule === 'scenario' && state.selectedCategoryId) {
+        state.selectedCategoryId = null;
+        renderCurrentModuleView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (state.currentModule === 'theories' && state.selectedTheoryId) {
+        state.selectedTheoryId = null;
+        renderCurrentModuleView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      openHomeSquares();
+    }
+
+    function selectWorkspaceModule(moduleKey) {
+      state.currentModule = moduleKey;
+      state.selectedCategoryId = null;
+      state.selectedTheoryId = null;
+
+      const gridView = document.getElementById('sixCardsGridView');
+      const detailView = document.getElementById('moduleDetailView');
+      if (gridView) gridView.classList.add('hidden');
+      if (detailView) detailView.classList.remove('hidden');
+
+      renderCurrentModuleView();
+      syncOvertimeClock();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentModuleView() {
+      const bc = document.getElementById('innerBreadcrumb');
+      const content = document.getElementById('innerModuleContent');
+      if (!bc || !content) return;
+
+      const moduleNames = {
+        scenario: 'تحديد الفئة وسيناريو العرض',
+        theories: 'نظريات تصميم العروض',
+        errors: 'الأخطاء الشائعة والتشخيص',
+        ai: 'المراجع الذكي بالذكاء الاصطناعي',
+        quiz: 'الاختبار الذاتي التقييمي',
+        idea_model: 'فكرة ونموذج العرض'
+      };
+
+      const mainTitle = moduleNames[state.currentModule] || '';
+
+      if (state.currentModule === 'scenario' && state.selectedCategoryId) {
+        const cat = AUDIENCE_CATEGORIES.find(c => c.id === state.selectedCategoryId);
+        bc.innerHTML = `
+          <button type="button" onclick="openHomeSquares()" class="text-brand-700 hover:underline cursor-pointer">الرئيسية</button>
+          <span class="text-slate-400">/</span>
+          <button type="button" onclick="navigateBack()" class="text-brand-700 hover:underline cursor-pointer">${mainTitle}</button>
+          <span class="text-slate-400">/</span>
+          <span>${cat ? cat.title : ''}</span>
+        `;
+      } else if (state.currentModule === 'theories' && state.selectedTheoryId) {
+        const th = PRESENTATION_THEORIES.find(t => t.id === state.selectedTheoryId);
+        bc.innerHTML = `
+          <button type="button" onclick="openHomeSquares()" class="text-brand-700 hover:underline cursor-pointer">الرئيسية</button>
+          <span class="text-slate-400">/</span>
+          <button type="button" onclick="navigateBack()" class="text-brand-700 hover:underline cursor-pointer">${mainTitle}</button>
+          <span class="text-slate-400">/</span>
+          <span>${th ? th.title : ''}</span>
+        `;
+      } else {
+        bc.innerHTML = `
+          <button type="button" onclick="openHomeSquares()" class="text-brand-700 hover:underline cursor-pointer">الرئيسية</button>
+          <span class="text-slate-400">/</span>
+          <span>${mainTitle}</span>
+        `;
+      }
+
+      switch (state.currentModule) {
+        case 'scenario':
+          content.innerHTML = buildScenarioView();
+          break;
+        case 'theories':
+          content.innerHTML = buildTheoriesView();
+          break;
+        case 'errors':
+          content.innerHTML = buildErrorsDiagnosticsView();
+          break;
+        case 'ai':
+          content.innerHTML = buildAiEvaluatorView();
+          break;
+        case 'quiz':
+          content.innerHTML = buildFortyQuizView();
+          break;
+        case 'idea_model':
+          content.innerHTML = buildIdeaModelView();
+          break;
+        default:
+          content.innerHTML = '';
+      }
+    }
+
+    /* =====================================================================
+     * 9. المربع 01: تحديد الفئة وسيناريو العرض (7 فئات + صفحة مستقلة لكل فئة)
+     * ===================================================================== */
+    function buildScenarioView() {
+      if (state.selectedCategoryId) {
+        const cat = AUDIENCE_CATEGORIES.find(c => c.id === state.selectedCategoryId) || AUDIENCE_CATEGORIES[0];
+
+        const structureList = cat.structure.map((s, idx) => `
+          <li class="flex items-start gap-3 rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs sm:text-sm font-bold text-slate-800">
+            <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand-900 text-white text-xs font-black">${idx + 1}</span>
+            <span>${s}</span>
+          </li>
+        `).join('');
+
+        const guidanceList = cat.slideGuidance.map(g => `
+          <li class="flex items-start gap-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs sm:text-sm font-bold text-slate-800">
+            <span class="mt-1.5 h-2.5 w-2.5 rounded-full bg-accent-600 shrink-0"></span>
+            <span>${g}</span>
+          </li>
+        `).join('');
+
+        const tipsCards = cat.interactiveTips.map((tip, i) => `
+          <button
+            type="button"
+            onclick="showToast('${tip.label}: ${tip.text}')"
+            class="text-right rounded-2xl bg-white border border-slate-200 hover:border-brand-300 p-4 shadow-2xs transition cursor-pointer"
+          >
+            <div class="text-xs font-black text-brand-800 mb-1">${i + 1}. ${tip.label}</div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed">${tip.text}</p>
+          </button>
+        `).join('');
+
+        return `
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6 panel-enter">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+              <div class="flex items-center gap-3.5">
+                <div class="mini-cube ${cat.badgeBg}">
+                  ${cat.peopleIcon}
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">${cat.title}</h2>
+              </div>
+
+              <button
+                type="button"
+                onclick="navigateBack()"
+                class="rounded-xl bg-brand-900 hover:bg-brand-800 text-white px-4 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer"
+              >
+                جميع الفئات
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <h3 class="text-base font-black text-slate-900">هيكلة العرض</h3>
+                <ol class="space-y-2.5">${structureList}</ol>
+              </div>
+
+              <div class="space-y-3">
+                <h3 class="text-base font-black text-slate-900">إرشادات تصميم الشرائح</h3>
+                <ul class="space-y-2.5">${guidanceList}</ul>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-1">
+              <h3 class="text-base font-black text-slate-900">نصائح تفاعلية للفئة</h3>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">${tipsCards}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const cards = AUDIENCE_CATEGORIES.map(cat => `
+        <button
+          type="button"
+          onclick="openCategoryPage('${cat.id}')"
+          class="square-card w-full rounded-3xl p-5 flex flex-col items-center justify-center text-center gap-3.5 cursor-pointer group"
+        >
+          <div class="mini-cube ${cat.badgeBg}">
+            ${cat.peopleIcon}
+          </div>
+          <h3 class="text-sm sm:text-base font-black text-slate-900 group-hover:text-brand-800 transition leading-snug">
+            ${cat.title}
+          </h3>
+        </button>
+      `).join('');
+
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 panel-enter">
+          ${cards}
+        </div>
+      `;
+    }
+
+    function openCategoryPage(categoryId) {
+      state.selectedCategoryId = categoryId;
+      renderCurrentModuleView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+     * 10. المربع 02: نظريات تصميم العروض (10 نظريات + صفحة مستقلة لكل نظرية)
+     * ===================================================================== */
+    function buildTheoriesView() {
+      if (state.selectedTheoryId) {
+        const th = PRESENTATION_THEORIES.find(t => t.id === state.selectedTheoryId) || PRESENTATION_THEORIES[0];
+
+        const principlesHtml = th.principles.map(pr => `
+          <li class="flex items-start gap-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs sm:text-sm font-bold text-slate-800">
+            <span class="mt-1.5 h-2.5 w-2.5 rounded-full bg-brand-700 shrink-0"></span>
+            <span>${pr}</span>
+          </li>
+        `).join('');
+
+        return `
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6 panel-enter">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+              <div class="flex items-center gap-3.5">
+                <div class="mini-cube ${th.badgeBg}">
+                  ${th.icon}
+                </div>
+                <div>
+                  <span class="text-xs font-extrabold text-slate-500">نظرية ${th.num} من 10</span>
+                  <h2 class="text-2xl sm:text-3xl font-black text-slate-900">${th.title}</h2>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="navigateBack()"
+                class="rounded-xl bg-brand-900 hover:bg-brand-800 text-white px-4 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer"
+              >
+                جميع النظريات
+              </button>
+            </div>
+
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5">
+              <h3 class="text-sm font-black text-brand-900 mb-1.5">شرح النظرية</h3>
+              <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">${th.explanation}</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <h3 class="text-base font-black text-slate-900">المبادئ الأساسية</h3>
+                <ul class="space-y-2.5">${principlesHtml}</ul>
+              </div>
+
+              <div class="rounded-2xl bg-accent-50/70 border border-accent-200/80 p-5 flex flex-col justify-center space-y-2">
+                <h3 class="text-base font-black text-accent-700">التطبيق في الشرائح</h3>
+                <p class="text-sm font-bold text-slate-800 leading-relaxed">${th.slideApplication}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const cards = PRESENTATION_THEORIES.map(th => `
+        <button
+          type="button"
+          onclick="openTheoryPage('${th.id}')"
+          class="square-card w-full rounded-3xl p-4 flex flex-col items-center justify-center text-center gap-3 cursor-pointer group"
+        >
+          <div class="mini-cube ${th.badgeBg}">
+            ${th.icon}
+          </div>
+          <h3 class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-brand-800 transition leading-snug">
+            ${th.title}
+          </h3>
+        </button>
+      `).join('');
+
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 panel-enter">
+          ${cards}
+        </div>
+      `;
+    }
+
+    function openTheoryPage(theoryId) {
+      state.selectedTheoryId = theoryId;
+      renderCurrentModuleView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+     * 11. المربع 03: الأخطاء الشائعة والتشخيص (الخطأ متحرك بجانب الصح مباشرة)
+     * ===================================================================== */
+    function formatOvertime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `+0${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function syncOvertimeClock() {
+      stopOvertimeClock();
+      if (state.currentModule !== 'errors' || state.fixedErrors.overtime) return;
+      timerHandle = setInterval(() => {
+        state.overtimeSec++;
+        const clockEl = document.getElementById('redOvertimeClock');
+        if (clockEl) clockEl.textContent = formatOvertime(state.overtimeSec);
+      }, 1000);
+    }
+
+    function stopOvertimeClock() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+    }
+
+    function buildErrorsDiagnosticsView() {
+      const fx = state.fixedErrors;
+
+      return `
+        <div class="space-y-6 panel-enter">
+
+          <!-- 1. زيادة الزمن -->
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="mini-cube !w-11 !h-11 !rounded-xl bg-rose-100 text-rose-700">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </div>
+                <h3 class="text-lg font-black text-slate-900">زيادة الزمن</h3>
+              </div>
+              <button
+                type="button"
+                onclick="toggleErrorState('overtime')"
+                class="rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
+                  fx.overtime
+                    ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }"
+              >
+                ${fx.overtime ? 'إعادة تشغيل العداد' : 'تمييز المعالجة'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-rose-50/80 border border-rose-200 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-rose-600 text-white text-xs font-black px-3 py-0.5">الخطأ</span>
+                  <span class="text-xs font-bold text-rose-700">تجاوز الوقت</span>
+                </div>
+                <div class="flex items-center gap-3.5">
+                  <div class="h-11 w-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 animate-spin" style="animation-duration: 2.8s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                      <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div id="redOvertimeClock" dir="ltr" class="text-2xl font-black text-red-600">
+                      ${formatOvertime(state.overtimeSec)}
+                    </div>
+                    <div class="text-xs font-bold text-rose-800">الوقت مستمر بالعد بعد انتهاء المدة</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-3 ${fx.overtime ? 'ring-2 ring-emerald-400' : ''}">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-emerald-600 text-white text-xs font-black px-3 py-0.5">الصح</span>
+                  <span class="text-xs font-bold text-emerald-800">زمن مضبوط</span>
+                </div>
+                <div class="flex items-center gap-3.5">
+                  <div class="h-11 w-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-lg shrink-0">
+                    ✓
+                  </div>
+                  <div>
+                    <div dir="ltr" class="text-2xl font-black text-emerald-700">07:30 / 10:00</div>
+                    <div class="text-xs font-bold text-emerald-900">توزيع زمني متوازن ومناسب للمحاور</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. عدم تناسق الألوان -->
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="mini-cube !w-11 !h-11 !rounded-xl bg-amber-100 text-amber-800">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg>
+                </div>
+                <h3 class="text-lg font-black text-slate-900">عدم تناسق الألوان</h3>
+              </div>
+              <button
+                type="button"
+                onclick="toggleErrorState('colors')"
+                class="rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
+                  fx.colors
+                    ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }"
+              >
+                ${fx.colors ? 'إلغاء التمييز' : 'تمييز المعالجة'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl border border-rose-200 p-4 space-y-3" style="background: linear-gradient(135deg, #fef08a, #f9a8d4, #93c5fd);">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-rose-600 text-white text-xs font-black px-3 py-0.5">الخطأ</span>
+                  <span class="rounded-full bg-white/80 text-rose-700 text-xs font-bold px-2.5 py-0.5">تباين ضعيف</span>
+                </div>
+                <div class="text-sm font-black" style="color: #fef9c3;">عنوان يصعب تمييزه بوضوح</div>
+                <div class="flex gap-2">
+                  <span class="h-7 w-7 rounded-lg border border-white animate-pulse" style="background:#facc15;"></span>
+                  <span class="h-7 w-7 rounded-lg border border-white animate-pulse" style="background:#f472b6;"></span>
+                  <span class="h-7 w-7 rounded-lg border border-white animate-pulse" style="background:#4ade80;"></span>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-3 ${fx.colors ? 'ring-2 ring-emerald-400' : ''}">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-emerald-600 text-white text-xs font-black px-3 py-0.5">الصح</span>
+                  <span class="text-xs font-bold text-emerald-800">تناسق وتباين مريح</span>
+                </div>
+                <div class="text-sm font-black text-brand-950">عنوان واضح على خلفية متزنة</div>
+                <div class="flex gap-2">
+                  <span class="h-7 w-7 rounded-lg bg-brand-900"></span>
+                  <span class="h-7 w-7 rounded-lg bg-accent-600"></span>
+                  <span class="h-7 w-7 rounded-lg bg-slate-200"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. عدم وضوح الفكرة -->
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="mini-cube !w-11 !h-11 !rounded-xl bg-violet-100 text-violet-800">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 4"/><path d="M12 17h.01"/></svg>
+                </div>
+                <h3 class="text-lg font-black text-slate-900">عدم وضوح الفكرة</h3>
+              </div>
+              <button
+                type="button"
+                onclick="toggleErrorState('confusion')"
+                class="rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
+                  fx.confusion
+                    ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }"
+              >
+                ${fx.confusion ? 'إلغاء التمييز' : 'تمييز المعالجة'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-rose-50/80 border border-rose-200 p-4 flex flex-col items-center justify-center text-center min-h-[175px]">
+                <span class="self-start rounded-full bg-rose-600 text-white text-xs font-black px-3 py-0.5 mb-1">الخطأ</span>
+                <div class="relative w-32 h-24 flex items-center justify-center">
+                  <span class="q-left absolute top-0 right-2 text-xl font-black text-rose-600">؟</span>
+                  <span class="q-top absolute -top-2 text-2xl font-black text-amber-600">؟</span>
+                  <span class="q-right absolute top-0 left-2 text-xl font-black text-rose-600">؟</span>
+                  <svg class="w-16 h-16 mt-3 text-slate-800" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.3">
+                    <circle cx="32" cy="20" r="9" />
+                    <path d="M18 52c0-8 6.5-13 14-13s14 5 14 13" />
+                  </svg>
+                </div>
+                <div class="text-xs font-extrabold text-rose-800">حيرة بسبب غموض الهدف والرسالة</div>
+              </div>
+
+              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 flex flex-col justify-between min-h-[175px] ${fx.confusion ? 'ring-2 ring-emerald-400' : ''}">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-emerald-600 text-white text-xs font-black px-3 py-0.5">الصح</span>
+                  <span class="text-xs font-bold text-emerald-800">فكرة محددة</span>
+                </div>
+                <div class="my-auto space-y-1.5">
+                  <div class="text-sm font-black text-emerald-950">رسالة واضحة وفكرة محورية واحدة</div>
+                  <p class="text-xs font-bold text-emerald-800">يفهم المتعلم محور الشريحة مباشرة دون تشتت.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. الإفراط في المحتوى النصي -->
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="mini-cube !w-11 !h-11 !rounded-xl bg-sky-100 text-sky-800">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 10h16M4 14h12M4 18h10"/></svg>
+                </div>
+                <h3 class="text-lg font-black text-slate-900">الإفراط في المحتوى النصي</h3>
+              </div>
+              <button
+                type="button"
+                onclick="toggleErrorState('textOverload')"
+                class="rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
+                  fx.textOverload
+                    ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }"
+              >
+                ${fx.textOverload ? 'إلغاء التمييز' : 'تمييز المعالجة'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-rose-50/80 border border-rose-200 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-rose-600 text-white text-xs font-black px-3 py-0.5">الخطأ</span>
+                  <span class="text-xs font-bold text-rose-700">تكدس نصي</span>
+                </div>
+                <div class="space-y-1.5 text-shift">
+                  <div class="h-2 bg-rose-300 rounded w-full"></div>
+                  <div class="h-2 bg-rose-300 rounded w-11/12"></div>
+                  <div class="h-2 bg-rose-300 rounded w-full"></div>
+                  <div class="h-2 bg-rose-300 rounded w-10/12"></div>
+                  <div class="h-2 bg-rose-300 rounded w-full"></div>
+                </div>
+                <div class="text-xs font-bold text-rose-800">فقرات طويلة تشبه صفحة كتاب</div>
+              </div>
+
+              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-3 ${fx.textOverload ? 'ring-2 ring-emerald-400' : ''}">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-emerald-600 text-white text-xs font-black px-3 py-0.5">الصح</span>
+                  <span class="text-xs font-bold text-emerald-800">نقاط مركزة</span>
+                </div>
+                <ul class="space-y-1.5 text-xs font-extrabold text-emerald-950">
+                  <li class="rounded-lg bg-white px-3 py-1.5 border border-emerald-200">• فكرة واضحة ومحددة</li>
+                  <li class="rounded-lg bg-white px-3 py-1.5 border border-emerald-200">• عبارات قصيرة ومباشرة</li>
+                  <li class="rounded-lg bg-white px-3 py-1.5 border border-emerald-200">• فراغ بصري مريح</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. تعارض التسلسل والتكرار -->
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="mini-cube !w-11 !h-11 !rounded-xl bg-teal-100 text-teal-800">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </div>
+                <h3 class="text-lg font-black text-slate-900">تعارض التسلسل والتكرار</h3>
+              </div>
+              <button
+                type="button"
+                onclick="toggleErrorState('arrowsRepetition')"
+                class="rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
+                  fx.arrowsRepetition
+                    ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }"
+              >
+                ${fx.arrowsRepetition ? 'إلغاء التمييز' : 'تمييز المعالجة'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-rose-50/80 border border-rose-200 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-rose-600 text-white text-xs font-black px-3 py-0.5">الخطأ</span>
+                  <span class="text-xs font-bold text-rose-700">تكرار واتجاه معاكس</span>
+                </div>
+                <div class="text-xs font-extrabold text-rose-800 bg-white rounded-xl px-3 py-2 border border-rose-200">
+                  «وتشمل وتشمل المراحل» — اتجاه عكسي
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200">بعد القراءة</span>
+                  <span class="text-rose-600 font-black animate-pulse">←</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200">أثناء القراءة</span>
+                  <span class="text-rose-600 font-black animate-pulse">←</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-rose-200">قبل القراءة</span>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-3 ${fx.arrowsRepetition ? 'ring-2 ring-emerald-400' : ''}">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-emerald-600 text-white text-xs font-black px-3 py-0.5">الصح</span>
+                  <span class="text-xs font-bold text-emerald-800">تسلسل منضبط</span>
+                </div>
+                <div class="text-xs font-extrabold text-emerald-950 bg-white rounded-xl px-3 py-2 border border-emerald-200">
+                  «وتشمل المراحل» — تسلسل زمني صحيح
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200">قبل القراءة</span>
+                  <span class="text-emerald-600 font-black">→</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200">أثناء القراءة</span>
+                  <span class="text-emerald-600 font-black">→</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200">بعد القراءة</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. الدقة العلمية والمصطلحية -->
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="mini-cube !w-11 !h-11 !rounded-xl bg-indigo-100 text-indigo-800">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <h3 class="text-lg font-black text-slate-900">الدقة العلمية والمصطلحية</h3>
+              </div>
+              <button
+                type="button"
+                onclick="toggleErrorState('scientificAccuracy')"
+                class="rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
+                  fx.scientificAccuracy
+                    ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }"
+              >
+                ${fx.scientificAccuracy ? 'إلغاء التمييز' : 'تمييز المعالجة'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-rose-50/80 border border-rose-200 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-rose-600 text-white text-xs font-black px-3 py-0.5">الخطأ</span>
+                  <span class="text-xs font-bold text-rose-700">خلط مصطلحي بلا مصدر</span>
+                </div>
+                <div class="text-xs font-extrabold text-rose-900 bg-white rounded-xl px-3 py-2.5 border border-rose-200">
+                  «المستوى الثالث في تصنيف بلوم المعدل هو التركيب» (بدون مرجع)
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-3 ${fx.scientificAccuracy ? 'ring-2 ring-emerald-400' : ''}">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-emerald-600 text-white text-xs font-black px-3 py-0.5">الصح</span>
+                  <span class="text-xs font-bold text-emerald-800">تصحيح موثق</span>
+                </div>
+                <div class="text-xs font-extrabold text-emerald-950 bg-white rounded-xl px-3 py-2.5 border border-emerald-200">
+                  «المستوى الثالث في تصنيف بلوم المعدل هو التطبيق» (موثق بمرجع أكاديمي)
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    function toggleErrorState(key) {
+      state.fixedErrors[key] = !state.fixedErrors[key];
+      renderCurrentModuleView();
+      syncOvertimeClock();
+    }
+
+    /* =====================================================================
+     * 12. المربع 04: المراجع الذكي بالذكاء الاصطناعي (Prompt + ChatGPT/Gemini/Claude + فحص النص)
+     * ===================================================================== */
+    function buildAiEvaluatorView() {
+      return `
+        <div class="space-y-6 panel-enter">
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="text-lg sm:text-xl font-black text-slate-900">برومبت المراجعة وأدوات الذكاء الاصطناعي</h3>
+              <button
+                type="button"
+                onclick="copyTextValue(AI_EVAL_PROMPT, 'تم نسخ البرومبت بنجاح.')"
+                class="rounded-xl bg-brand-900 hover:bg-brand-800 text-white px-4 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer"
+              >
+                نسخ البرومبت
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 text-xs sm:text-sm font-extrabold transition">
+                فتح ChatGPT ↗
+              </a>
+              <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-brand-700 hover:bg-brand-800 text-white px-4 py-2 text-xs sm:text-sm font-extrabold transition">
+                فتح Gemini ↗
+              </a>
+              <a href="https://claude.ai" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-amber-700 hover:bg-amber-800 text-white px-4 py-2 text-xs sm:text-sm font-extrabold transition">
+                فتح Claude ↗
+              </a>
+            </div>
+
+            <pre class="rounded-2xl bg-slate-950 text-slate-100 p-4 text-xs sm:text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap font-sans">${AI_EVAL_PROMPT}</pre>
+          </div>
+
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-6 shadow-sm space-y-5">
+            <h3 class="text-lg sm:text-xl font-black text-slate-900">فحص نص المحاضرة أو الشرائح</h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-5 space-y-3">
+                <div>
+                  <label for="lectureFileInput" class="block text-xs font-extrabold text-slate-700 mb-1">
+                    رفع ملف نصي للمراجعة
+                  </label>
+                  <input
+                    id="lectureFileInput"
+                    type="file"
+                    accept=".txt,.md,.csv,.json,.log,text/*"
+                    onchange="handleLectureFileLoad(event)"
+                    class="block w-full text-xs text-slate-600 file:ml-3 file:rounded-xl file:border-0 file:bg-sky-100 file:px-3.5 file:py-2 file:text-xs file:font-extrabold file:text-sky-900 hover:file:bg-sky-200 cursor-pointer"
+                  />
+                </div>
+
+                <div>
+                  <label for="lectureTextInput" class="block text-xs font-extrabold text-slate-700 mb-1">
+                    نص المحاضرة أو الشرائح
+                  </label>
+                  <textarea
+                    id="lectureTextInput"
+                    rows="6"
+                    placeholder="اكتب أو الصق نص المحاضرة أو الشرائح هنا..."
+                    class="w-full rounded-2xl border border-slate-300 bg-slate-50 p-3.5 text-sm font-semibold text-slate-900 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15"
+                  ></textarea>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onclick="generateDiagnosticTable()"
+                    class="rounded-xl bg-accent-600 hover:bg-accent-700 text-white px-4 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer"
+                  >
+                    تحليل وعرض الجدول
+                  </button>
+                  <button
+                    type="button"
+                    onclick="loadSampleLectureText()"
+                    class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 text-xs font-bold transition cursor-pointer"
+                  >
+                    نموذج نصي
+                  </button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7">
+                <div id="diagnosticTableContainer" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 overflow-x-auto min-h-[240px] flex items-center justify-center text-center text-xs sm:text-sm font-bold text-slate-500">
+                  أدخل نص المحاضرة أو ارفع ملفاً ثم اضغط «تحليل وعرض الجدول» لتوليد جدول التشخيص.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleLectureFileLoad(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      const ta = document.getElementById('lectureTextInput');
+      if (!file || !ta) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target && typeof e.target.result === 'string') {
+          ta.value = e.target.result;
+          showToast(`تم تحميل الملف: ${file.name}`);
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function loadSampleLectureText() {
+      const ta = document.getElementById('lectureTextInput');
+      if (!ta) return;
+      ta.value = `شريحة 1: مقدمة في تصميم العروض التعليمية\nشريحة 2: تنظيم الأفكار ووضوح العناوين والأسهم.\nشريحة 3: التحقق من المصادر والمراجعة قبل التقديم.`;
+      showToast('تم إدراج نموذج نصي.');
+    }
+
+    function generateDiagnosticTable() {
+      const ta = document.getElementById('lectureTextInput');
+      const container = document.getElementById('diagnosticTableContainer');
+      if (!ta || !container) return;
+
+      const raw = ta.value.trim();
+      if (!raw) {
+        container.innerHTML = `<div class="text-rose-700 font-extrabold">يرجى إدخال نص المحاضرة أو رفع ملف أولاً.</div>`;
+        return;
+      }
+
+      const words = raw.split(/\s+/).filter(Boolean).length;
+      const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+      const hasRef = /(مرجع|مصدر|دراسة|نظرية|توثيق|مراجع)/i.test(raw);
+
+      const tableRows = [
+        {
+          element: lines[0] ? lines[0].slice(0, 36) : 'العنوان / المقدمة',
+          category: 'تنظيم ووضوح الفكرة',
+          finding: lines.length > 1 ? `رُصدت ${lines.length} أجزاء/أسطر في النص.` : 'مقطع نصي واحد قصير.',
+          fix: 'تأكد من وضوح الفكرة المحورية وترابط الأجزاء.',
+          verify: 'فحص بنيوي أولي',
+          decision: 'مقبول للمراجعة'
+        },
+        {
+          element: 'كثافة المحتوى النصي',
+          category: 'تصميم بصري وتركيز',
+          finding: words > 45 ? `عدد الكلمات (${words}) مرتفع نسبياً.` : `عدد الكلمات (${words}) موجز مبدئياً.`,
+          fix: words > 45 ? 'قسّم المحتوى أو اختصر النقاط دون فقدان المعنى.' : 'حافظ على الإيجاز وعناوين التركيز.',
+          verify: 'فحص طول النص',
+          decision: words > 45 ? 'يحتاج اختصاراً' : 'مناسب'
+        },
+        {
+          element: 'الأدلة والمصادر',
+          category: 'دقة علمية وموثوقية',
+          finding: hasRef ? 'توجد إشارات لمصادر أو مفاهيم تحتاج مطابقة.' : 'لا توجد مراجع مذكورة صراحة في النص.',
+          fix: 'أضف مراجع موثقة وقابلة للتحقق لأي ادعاء علمي.',
+          verify: hasRef ? 'يحتاج مطابقة المصدر' : 'يحتاج تحقق من مصدر',
+          decision: 'تعليق للتحقق'
+        }
+      ];
+
+      const bodyRows = tableRows.map(r => `
+        <tr class="border-b border-slate-200 last:border-b-0 bg-white">
+          <td class="p-3 font-bold text-slate-900">${r.element}</td>
+          <td class="p-3 font-bold text-brand-800">${r.category}</td>
+          <td class="p-3 text-slate-700">${r.finding}</td>
+          <td class="p-3 text-slate-700">${r.fix}</td>
+          <td class="p-3 font-bold text-amber-800">${r.verify}</td>
+          <td class="p-3 font-black text-slate-900">${r.decision}</td>
+        </tr>
+      `).join('');
+
+      container.className = 'rounded-2xl border border-slate-200 bg-white overflow-x-auto';
+      container.innerHTML = `
+        <table class="w-full text-right text-xs sm:text-sm border-collapse">
+          <thead class="bg-brand-900 text-white">
+            <tr>
+              <th class="p-3 font-extrabold">العنصر / الموضع</th>
+              <th class="p-3 font-extrabold">الفئة</th>
+              <th class="p-3 font-extrabold">الملاحظة</th>
+              <th class="p-3 font-extrabold">التصحيح المقترح</th>
+              <th class="p-3 font-extrabold">التحقق / المصدر</th>
+              <th class="p-3 font-extrabold">القرار</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      `;
+      showToast('تم إنشاء جدول التشخيص.');
+    }
+
+    /* =====================================================================
+     * 13. المربع 05: الاختبار الذاتي التقييمي (20 صح وخطأ + 20 اختيار من متعدد)
+     * ===================================================================== */
+    function buildFortyQuizView() {
+      let score = 0;
+      let answered = 0;
+
+      TRUE_FALSE_20.forEach(item => {
+        if (Object.prototype.hasOwnProperty.call(state.answers, item.id)) {
+          answered++;
+          if (state.answers[item.id] === item.ans) score++;
+        }
+      });
+
+      MULTIPLE_CHOICE_20.forEach(item => {
+        if (Object.prototype.hasOwnProperty.call(state.answers, item.id)) {
+          answered++;
+          if (state.answers[item.id] === item.ans) score++;
+        }
+      });
+
+      const progressPct = Math.round((answered / 40) * 100);
+      const scorePct = Math.round((score / 40) * 100);
+
+      const tfCards = TRUE_FALSE_20.map(item => {
+        const picked = Object.prototype.hasOwnProperty.call(state.answers, item.id);
+        const choice = state.answers[item.id];
+        const correct = picked && choice === item.ans;
+
+        return `
+          <div class="rounded-2xl bg-white/95 border border-slate-200 p-5 shadow-2xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-sm sm:text-base font-black text-slate-900 leading-relaxed">
+                <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-sky-100 text-sky-900 text-xs font-black ml-2">${item.id}</span>
+                ${item.q}
+              </h4>
+              <span class="shrink-0 rounded-full bg-slate-100 text-slate-700 text-[11px] font-extrabold px-2.5 py-1">صح وخطأ</span>
+            </div>
+
+            <div class="flex gap-2.5">
+              <button
+                type="button"
+                onclick="recordQuizChoice(${item.id}, true)"
+                class="rounded-xl px-4 py-2 text-xs sm:text-sm font-black border transition cursor-pointer ${
+                  picked && choice === true
+                    ? 'bg-brand-900 text-white border-brand-900'
+                    : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-sky-50'
+                }"
+              >
+                صح
+              </button>
+              <button
+                type="button"
+                onclick="recordQuizChoice(${item.id}, false)"
+                class="rounded-xl px-4 py-2 text-xs sm:text-sm font-black border transition cursor-pointer ${
+                  picked && choice === false
+                    ? 'bg-brand-900 text-white border-brand-900'
+                    : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-sky-50'
+                }"
+              >
+                خطأ
+              </button>
+            </div>
+
+            ${picked ? `
+              <div class="rounded-xl p-3 text-xs sm:text-sm font-bold border ${
+                correct ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'
+              }">
+                <span class="font-black ml-1">${correct ? 'إجابة صحيحة:' : 'إجابة غير صحيحة:'}</span>${item.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const mcqCards = MULTIPLE_CHOICE_20.map(item => {
+        const picked = Object.prototype.hasOwnProperty.call(state.answers, item.id);
+        const choice = state.answers[item.id];
+        const correct = picked && choice === item.ans;
+
+        const optionsHtml = item.opts.map((opt, idx) => {
+          const selected = picked && choice === idx;
+          return `
+            <button
+              type="button"
+              onclick="recordQuizChoice(${item.id}, ${idx})"
+              class="w-full text-right rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                selected
+                  ? 'bg-brand-900 text-white border-brand-900'
+                  : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-sky-50'
+              }"
+            >
+              ${opt}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl bg-white/95 border border-slate-200 p-5 shadow-2xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-sm sm:text-base font-black text-slate-900 leading-relaxed">
+                <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-900 text-xs font-black ml-2">${item.id}</span>
+                ${item.q}
+              </h4>
+              <span class="shrink-0 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold px-2.5 py-1">اختيار من متعدد</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${optionsHtml}
+            </div>
+
+            ${picked ? `
+              <div class="rounded-xl p-3 text-xs sm:text-sm font-bold border ${
+                correct ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'
+              }">
+                <span class="font-black ml-1">${correct ? 'إجابة صحيحة:' : 'إجابة غير صحيحة:'}</span>${item.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 panel-enter">
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="mini-cube !w-16 !h-16 !rounded-2xl bg-amber-100 text-amber-900 flex-col">
+                  <span class="text-xl font-black leading-none">${score}</span>
+                  <span class="text-[11px] font-extrabold mt-0.5">من 40</span>
+                </div>
+                <div>
+                  <h3 class="text-lg sm:text-xl font-black text-slate-900">الاختبار التقييمي الرسومي (40 سؤالاً)</h3>
+                  <div class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">
+                    المُجاب عنها: ${answered} من 40 (${progressPct}%) — النسبة الحالية: ${scorePct}%
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="resetQuizAnswers()"
+                class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer"
+              >
+                إعادة الاختبار
+              </button>
+            </div>
+
+            <div class="h-3 w-full rounded-full bg-slate-100 overflow-hidden border border-slate-200">
+              <div class="h-full bg-brand-700 transition-all duration-300" style="width: ${progressPct}%;"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-brand-900 text-white px-5 py-3 flex items-center justify-between">
+            <span class="text-sm sm:text-base font-black">أولاً: صح وخطأ (1 – 20)</span>
+            <span class="rounded-full bg-white/15 px-3 py-0.5 text-xs font-extrabold">20 سؤالاً</span>
+          </div>
+          <div class="space-y-4">${tfCards}</div>
+
+          <div class="rounded-2xl bg-accent-700 text-white px-5 py-3 flex items-center justify-between mt-6">
+            <span class="text-sm sm:text-base font-black">ثانياً: اختيار من متعدد (21 – 40)</span>
+            <span class="rounded-full bg-white/15 px-3 py-0.5 text-xs font-extrabold">20 سؤالاً</span>
+          </div>
+          <div class="space-y-4">${mcqCards}</div>
+        </div>
+      `;
+    }
+
+    function recordQuizChoice(qId, value) {
+      state.answers[qId] = value;
+      renderCurrentModuleView();
+    }
+
+    function resetQuizAnswers() {
+      state.answers = {};
+      renderCurrentModuleView();
+      showToast('تمت إعادة ضبط الاختبار.');
+    }
+
+    /* =====================================================================
+     * 14. المربع 06: فكرة ونموذج العرض (مولد أفكار + نموذج شريحة + ابدأ بكلمتين)
+     * ===================================================================== */
+    function buildIdeaModelView() {
+      const idea = IDEA_SUGGESTIONS[state.ideaCursor % IDEA_SUGGESTIONS.length];
+
+      const suggestedListHtml = idea.slides.map(item => `
+        <li class="flex items-center gap-2.5 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-800">
+          <span class="h-2 w-2 rounded-full bg-brand-700 shrink-0"></span>
+          <span>${item}</span>
+        </li>
+      `).join('');
+
+      const starterListHtml = state.starterOutline.items.map(item => `
+        <li class="flex items-center gap-2.5 rounded-xl bg-brand-50/70 border border-brand-100 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900">
+          <span class="h-2 w-2 rounded-full bg-accent-600 shrink-0"></span>
+          <span>${item}</span>
+        </li>
+      `).join('');
+
+      return `
+        <div class="space-y-6 panel-enter">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- مولد الأفكار -->
+            <div class="lg:col-span-6 rounded-3xl bg-white/95 border border-slate-200 p-6 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="mini-cube !w-10 !h-10 !rounded-xl bg-violet-100 text-violet-800">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18h6M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+                  </div>
+                  <h3 class="text-lg font-black text-slate-900">اقترح لي فكرة</h3>
+                </div>
+                <button
+                  type="button"
+                  onclick="nextSuggestedIdea()"
+                  class="rounded-xl bg-brand-900 hover:bg-brand-800 text-white px-4 py-2 text-xs font-extrabold transition cursor-pointer"
+                >
+                  فكرة جديدة ↻
+                </button>
+              </div>
+
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1">
+                <span class="inline-block rounded-full bg-violet-100 text-violet-900 text-[11px] font-extrabold px-3 py-0.5">
+                  ${idea.audience}
+                </span>
+                <h4 class="text-base font-black text-slate-900 pt-1">${idea.title}</h4>
+              </div>
+
+              <ul class="space-y-2">${suggestedListHtml}</ul>
+            </div>
+
+            <!-- نموذج شريحة جاهز -->
+            <div class="lg:col-span-6 rounded-3xl bg-white/95 border border-slate-200 p-6 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-black text-slate-900">نموذج شريحة جاهز</h3>
+                <span class="rounded-full bg-teal-100 text-teal-800 text-xs font-extrabold px-3 py-0.5">تصميم نموذجي</span>
+              </div>
+
+              <div class="rounded-2xl border border-slate-300 overflow-hidden bg-white shadow-2xs">
+                <div class="bg-brand-900 text-white px-4 py-3 flex items-center justify-between">
+                  <span class="text-sm font-black">عنوان الشريحة: الفكرة الأساسية في خطوات</span>
+                  <span class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full font-bold">شريحة 01</span>
+                </div>
+
+                <div class="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center bg-slate-50/60">
+                  <div class="sm:col-span-7 space-y-2">
+                    <div class="rounded-xl bg-white border border-slate-200 p-2.5 text-xs font-bold text-slate-800">
+                      1. تحديد الهدف الواضح للشريحة
+                    </div>
+                    <div class="rounded-xl bg-white border border-slate-200 p-2.5 text-xs font-bold text-slate-800">
+                      2. إبراز الفكرة في عبارة قصيرة مركزة
+                    </div>
+                    <div class="rounded-xl bg-white border border-slate-200 p-2.5 text-xs font-bold text-slate-800">
+                      3. الربط بمثال أو مخطط داعم
+                    </div>
+                  </div>
+
+                  <div class="sm:col-span-5 flex flex-col items-center justify-center rounded-2xl bg-white border border-slate-200 p-4 text-center">
+                    <div class="mini-cube bg-teal-100 text-teal-800 mb-2">
+                      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    </div>
+                    <span class="text-xs font-black text-slate-800">توازن النص والرسم</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- البداية السريعة بكلمتين -->
+          <div class="rounded-3xl bg-white/95 border border-slate-200 p-6 shadow-sm space-y-4">
+            <h3 class="text-lg font-black text-slate-900">ابدأ بكلمتين</h3>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input
+                id="twoWordsField"
+                type="text"
+                value="${state.starterWords}"
+                placeholder="اكتب كلمتين مثلاً: الطاقة المتجددة"
+                class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15"
+              />
+              <button
+                type="button"
+                onclick="generateTwoWordStarter()"
+                class="rounded-xl bg-accent-600 hover:bg-accent-700 text-white px-5 py-3 text-xs sm:text-sm font-extrabold transition cursor-pointer shrink-0"
+              >
+                توليد مخطط العرض
+              </button>
+            </div>
+
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+              <div class="text-sm sm:text-base font-black text-slate-900">${state.starterOutline.heading}</div>
+              <ul class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${starterListHtml}</ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function nextSuggestedIdea() {
+      state.ideaCursor = (state.ideaCursor + 1) % IDEA_SUGGESTIONS.length;
+      renderCurrentModuleView();
+      showToast('تم اقتراح فكرة جديدة.');
+    }
+
+    function generateTwoWordStarter() {
+      const field = document.getElementById('twoWordsField');
+      if (!field) return;
+      const cleaned = field.value.trim() || 'عرض منظم';
+      state.starterWords = cleaned;
+
+      state.starterOutline = {
+        heading: `عرض تقديمي حول: ${cleaned}`,
+        items: [
+          `1. المدخل: لماذا يهم «${cleaned}» وما الهدف الأساسي؟`,
+          `2. المحاور الرئيسة: نقاط واضحة ومنظمة حول «${cleaned}».`,
+          `3. التطبيق العملي: مثال يوضح «${cleaned}» خطوة بخطوة.`,
+          `4. الخلاصة: مراجعة مركزة لأهم نقطة قبل التقديم.`
+        ]
+      };
+
+      renderCurrentModuleView();
+      showToast('تم توليد مخطط العرض.');
+    }
+
+    /* =====================================================================
+     * 15. التهيئة عند تحميل الصفحة
+     * ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      initInteractiveCanvas();
+    });
+  </script>
+</body>
+</html>
