@@ -11,42 +11,13 @@
   <meta property="og:title" content="APQR – منصة تصميم ومراجعة العروض الأكاديمية" />
   <meta property="og:description" content="تدرّب على تصميم العروض الأكاديمية وراجعها: سيناريوهات، نظريات، تشخيص أخطاء، واختبار ذاتي." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b66'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EAP%3C/text%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Cairo', 'Tajawal', 'sans-serif'],
-            display: ['Cairo', 'sans-serif']
-          },
-          colors: {
-            brand: {
-              950: '#07192c',
-              900: '#0d2b49',
-              800: '#133e68',
-              700: '#1a548c',
-              600: '#246fb5',
-              100: '#e2effb',
-              50: '#f4f8fc'
-            },
-            accent: {
-              700: '#0f766e',
-              600: '#0d9488',
-              100: '#ccfbf1',
-              50: '#f0fdfa'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <style id="tw-build">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Cairo,Tajawal,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.\!container{width:100%!important}.container{width:100%}@media (min-width:640px){.\!container{max-width:640px!important}.container{max-width:640px}}@media (min-width:768px){.\!container{max-width:768px!important}.container{max-width:768px}}@media (min-width:1024px){.\!container{max-width:1024px!important}.container{max-width:1024px}}@media (min-width:1280px){.\!container{max-width:1280px!important}.container{max-width:1280px}}@media (min-width:1536px){.\!container{max-width:1536px!important}.container{max-width:1536px}}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.-top-2{top:-.5rem}.bottom-5{bottom:1.25rem}.left-2{left:.5rem}.left-5{left:1.25rem}.right-2{right:.5rem}.right-5{right:1.25rem}.top-0{top:0}.z-10{z-index:10}.z-40{z-index:40}.z-\[120\]{z-index:120}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}.ml-1{margin-left:.25rem}.ml-2{margin-left:.5rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.\!h-10{height:2.5rem!important}.\!h-11{height:2.75rem!important}.\!h-16{height:4rem!important}.h-11{height:2.75rem}.h-16{height:4rem}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-24{height:6rem}.h-3{height:.75rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-full{height:100%}.min-h-\[175px\]{min-height:175px}.min-h-\[240px\]{min-height:240px}.min-h-screen{min-height:100vh}.\!w-10{width:2.5rem!important}.\!w-11{width:2.75rem!important}.\!w-16{width:4rem!important}.w-10\/12{width:83.333333%}.w-11{width:2.75rem}.w-11\/12{width:91.666667%}.w-16{width:4rem}.w-2{width:.5rem}.w-2\.5{width:.625rem}.w-32{width:8rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-full{width:100%}.max-w-6xl{max-width:72rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}@keyframes spin{to{transform:rotate(1turn)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.resize{resize:both}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.whitespace-pre-wrap{white-space:pre-wrap}.\!rounded-2xl{border-radius:1rem!important}.\!rounded-xl{border-radius:.75rem!important}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-brand-100{--tw-border-opacity:1;border-color:rgb(226 239 251/var(--tw-border-opacity,1))}.border-brand-900{--tw-border-opacity:1;border-color:rgb(13 43 73/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-200\/80{border-color:rgba(226,232,240,.8)}.border-slate-200\/90{border-color:rgba(226,232,240,.9)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255/var(--tw-border-opacity,1))}.border-white\/15{border-color:hsla(0,0%,100%,.15)}.bg-accent-50\/70{background-color:rgba(240,253,250,.7)}.bg-accent-600{--tw-bg-opacity:1;background-color:rgb(13 148 136/var(--tw-bg-opacity,1))}.bg-accent-700{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-700{--tw-bg-opacity:1;background-color:rgb(180 83 9/var(--tw-bg-opacity,1))}.bg-brand-50{--tw-bg-opacity:1;background-color:rgb(244 248 252/var(--tw-bg-opacity,1))}.bg-brand-50\/70{background-color:rgba(244,248,252,.7)}.bg-brand-700{--tw-bg-opacity:1;background-color:rgb(26 84 140/var(--tw-bg-opacity,1))}.bg-brand-900{--tw-bg-opacity:1;background-color:rgb(13 43 73/var(--tw-bg-opacity,1))}.bg-brand-950{--tw-bg-opacity:1;background-color:rgb(7 25 44/var(--tw-bg-opacity,1))}.bg-cyan-100{--tw-bg-opacity:1;background-color:rgb(207 250 254/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/80{background-color:rgba(236,253,245,.8)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-lime-100{--tw-bg-opacity:1;background-color:rgb(236 252 203/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-300{--tw-bg-opacity:1;background-color:rgb(253 164 175/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/80{background-color:rgba(255,241,242,.8)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/60{background-color:rgba(248,250,252,.6)}.bg-slate-50\/80{background-color:rgba(248,250,252,.8)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-teal-100{--tw-bg-opacity:1;background-color:rgb(204 251 241/var(--tw-bg-opacity,1))}.bg-violet-100{--tw-bg-opacity:1;background-color:rgb(237 233 254/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/15{background-color:hsla(0,0%,100%,.15)}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-7{padding-top:1.75rem;padding-bottom:1.75rem}.pb-5{padding-bottom:1.25rem}.pr-5{padding-right:1.25rem}.pt-1{padding-top:.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-sans{font-family:Cairo,Tajawal,sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-wider{letter-spacing:.05em}.text-accent-700{--tw-text-opacity:1;color:rgb(15 118 110/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-brand-700{--tw-text-opacity:1;color:rgb(26 84 140/var(--tw-text-opacity,1))}.text-brand-800{--tw-text-opacity:1;color:rgb(19 62 104/var(--tw-text-opacity,1))}.text-brand-900{--tw-text-opacity:1;color:rgb(13 43 73/var(--tw-text-opacity,1))}.text-brand-950{--tw-text-opacity:1;color:rgb(7 25 44/var(--tw-text-opacity,1))}.text-cyan-800{--tw-text-opacity:1;color:rgb(21 94 117/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-lime-800{--tw-text-opacity:1;color:rgb(63 98 18/var(--tw-text-opacity,1))}.text-orange-800{--tw-text-opacity:1;color:rgb(154 52 18/var(--tw-text-opacity,1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-teal-800{--tw-text-opacity:1;color:rgb(17 94 89/var(--tw-text-opacity,1))}.text-violet-800{--tw-text-opacity:1;color:rgb(91 33 182/var(--tw-text-opacity,1))}.text-violet-900{--tw-text-opacity:1;color:rgb(76 29 149/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/70{color:hsla(0,0%,100%,.7)}.underline{text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-md,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-emerald-400{--tw-ring-opacity:1;--tw-ring-color:rgb(52 211 153/var(--tw-ring-opacity,1))}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-blur-md,.backdrop-blur-sm{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.selection\:bg-brand-600 ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(36 111 181/var(--tw-bg-opacity,1))}.selection\:bg-brand-600 ::selection{--tw-bg-opacity:1;background-color:rgb(36 111 181/var(--tw-bg-opacity,1))}.selection\:text-white ::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white ::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:bg-brand-600::-moz-selection{--tw-bg-opacity:1;background-color:rgb(36 111 181/var(--tw-bg-opacity,1))}.selection\:bg-brand-600::selection{--tw-bg-opacity:1;background-color:rgb(36 111 181/var(--tw-bg-opacity,1))}.selection\:text-white::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.file\:ml-3::file-selector-button{margin-left:.75rem}.file\:rounded-xl::file-selector-button{border-radius:.75rem}.file\:border-0::file-selector-button{border-width:0}.file\:bg-sky-100::file-selector-button{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.file\:px-3\.5::file-selector-button{padding-left:.875rem;padding-right:.875rem}.file\:py-2::file-selector-button{padding-top:.5rem;padding-bottom:.5rem}.file\:text-xs::file-selector-button{font-size:.75rem;line-height:1rem}.file\:font-extrabold::file-selector-button{font-weight:800}.file\:text-sky-900::file-selector-button{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.placeholder\:text-slate-400::-moz-placeholder{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.placeholder\:text-slate-400::placeholder{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.last\:border-b-0:last-child{border-bottom-width:0}.hover\:bg-accent-700:hover{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14/var(--tw-bg-opacity,1))}.hover\:bg-brand-100:hover{--tw-bg-opacity:1;background-color:rgb(226 239 251/var(--tw-bg-opacity,1))}.hover\:bg-brand-800:hover{--tw-bg-opacity:1;background-color:rgb(19 62 104/var(--tw-bg-opacity,1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-emerald-800:hover{--tw-bg-opacity:1;background-color:rgb(6 95 70/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.hover\:text-brand-900:hover{--tw-text-opacity:1;color:rgb(13 43 73/var(--tw-text-opacity,1))}.hover\:text-rose-700:hover{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:underline:hover{text-decoration-line:underline}.hover\:file\:bg-sky-200::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.focus\:border-brand-600:focus{--tw-border-opacity:1;border-color:rgb(36 111 181/var(--tw-border-opacity,1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-4:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-brand-600\/15:focus{--tw-ring-color:rgba(36,111,181,.15)}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:opacity-60:disabled{opacity:.6}.group:hover .group-hover\:text-brand-800{--tw-text-opacity:1;color:rgb(19 62 104/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:right-auto{right:auto}.sm\:col-span-5{grid-column:span 5/span 5}.sm\:col-span-7{grid-column:span 7/span 7}.sm\:max-w-sm{max-width:24rem}.sm\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-5{gap:1.25rem}.sm\:gap-6{gap:1.5rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-9{padding-top:2.25rem;padding-bottom:2.25rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}}@media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:1024px){.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-6{grid-column:span 6/span 6}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}</style>
 
   <style>
     html {
@@ -196,7 +167,7 @@
         </div>
         <div>
           <label for="entryPassword" class="block text-sm font-extrabold text-slate-800 mb-1.5">كلمة المرور</label>
-          <input id="entryPassword" type="password" autocomplete="current-password" required placeholder="8 أحرف على الأقل" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 transition" />
+          <input id="entryPassword" type="password" autocomplete="current-password" required placeholder="8 أحرف على الأقل" class="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 transition" />
         </div>
 
         <p id="entryError" role="alert" class="hidden text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
@@ -206,12 +177,27 @@
           دخول
         </button>
 
-        <div class="text-center pt-1">
+        <div class="text-center pt-1 space-y-2">
+          <div><button id="forgotBtn" type="button" onclick="handleForgotPassword()" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline underline-offset-4 cursor-pointer">نسيت كلمة المرور؟</button></div>
           <button id="authModeToggle" type="button" onclick="toggleAuthMode()" class="text-xs font-bold text-brand-700 hover:text-brand-900 underline underline-offset-4 cursor-pointer">
             ليس لديك حساب؟ أنشئ حساباً جديداً
           </button>
         </div>
       </form>
+
+      <form id="recoveryForm" onsubmit="handleRecoverySubmit(event)" class="hidden space-y-4" novalidate>
+        <p class="text-sm font-extrabold text-slate-800">اختر كلمة مرور جديدة لحسابك</p>
+        <div>
+          <label for="recoveryPassword" class="block text-sm font-extrabold text-slate-800 mb-1.5">كلمة المرور الجديدة</label>
+          <input id="recoveryPassword" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل" class="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 transition" />
+        </div>
+        <p id="recoveryMsg" role="alert" class="hidden text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+        <button type="submit" class="w-full rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-black text-base py-3.5 px-5 shadow-md transition cursor-pointer">حفظ كلمة المرور</button>
+      </form>
+
+      <p class="mt-5 text-[11px] leading-relaxed font-bold text-slate-500 text-center">
+        ملفاتك محفوظة في حسابك ولا يراها المستخدمون الآخرون. عند التقييم بالذكاء الاصطناعي يُرسل نص الملف إلى خدمة التقييم.
+      </p>
     </div>
   </section>
 
@@ -271,6 +257,8 @@
 
       <!-- شبكة المربعات الستة الرئيسية (مربعات بيضاء + مكعب علوي صغير ملون + عناوين فقط) -->
       <section id="sixCardsGridView" class="panel-enter">
+        <div id="progressSummary" class="mb-3 grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div class="mb-6 text-left"><button type="button" onclick="deleteMyAccount()" class="text-[11px] font-bold text-slate-500 hover:text-rose-700 underline underline-offset-4 cursor-pointer">حذف حسابي نهائياً</button></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
 
           <!-- 01: تحديد الفئة وسيناريو العرض -->
@@ -1133,6 +1121,8 @@
      * 8. الدخول والتنقل بين الشاشات
      * ===================================================================== */
     /* ---------- Supabase: الاتصال والدخول الحقيقي ---------- */
+    const RECOVERY_LINK = /type=recovery/.test(location.hash);
+    function redirectUrl() { return /^https?:/.test(location.protocol) ? location.origin + location.pathname : undefined; }
     const SUPABASE_URL = 'https://vrgwwycbzzilrzlxfyct.supabase.co';
     // مفتاح "publishable" مصمم ليظهر في كود الصفحة؛ الحماية الفعلية تأتي من قواعد RLS في قاعدة البيانات.
     const SUPABASE_KEY = 'sb_publishable_LoMne4yaaWNtSP1BCt7K1g_6ojJkFyT';
@@ -1172,6 +1162,45 @@
       return 'تعذّر تنفيذ الطلب. حاول مرة أخرى.';
     }
 
+    async function handleForgotPassword() {
+      const email = document.getElementById('entryEmail').value.trim();
+      showEntryMsg(null, '');
+      if (!sb) { showEntryMsg('error', 'تعذّر تحميل خدمة الدخول. أعد تحميل الصفحة.'); return; }
+      if (!/^\S+@\S+\.\S+$/.test(email)) { showEntryMsg('error', 'اكتب بريدك الإلكتروني في الخانة أولاً ثم اضغط «نسيت كلمة المرور».'); return; }
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl() });
+        if (error) { showEntryMsg('error', authErrorText(error)); return; }
+        showEntryMsg('info', 'إن كان البريد مسجّلاً ستصلك رسالة فيها رابط لتغيير كلمة المرور.');
+      } catch (e) { showEntryMsg('error', authErrorText(e)); }
+    }
+
+    function showRecoveryForm() {
+      const entrySec = document.getElementById('entryScreen');
+      const ws = document.getElementById('workspaceContainer');
+      if (ws) ws.classList.add('hidden');
+      if (entrySec) entrySec.classList.remove('hidden');
+      document.getElementById('entryForm').classList.add('hidden');
+      document.getElementById('recoveryForm').classList.remove('hidden');
+    }
+
+    async function handleRecoverySubmit(e) {
+      if (e) e.preventDefault();
+      const pw = document.getElementById('recoveryPassword').value;
+      const msg = document.getElementById('recoveryMsg');
+      msg.classList.add('hidden');
+      if (pw.length < 8) { msg.textContent = 'كلمة المرور يجب ألا تقل عن 8 أحرف.'; msg.classList.remove('hidden'); return; }
+      try {
+        const { data, error } = await sb.auth.updateUser({ password: pw });
+        if (error) { msg.textContent = authErrorText(error); msg.classList.remove('hidden'); return; }
+        document.getElementById('recoveryForm').classList.add('hidden');
+        document.getElementById('entryForm').classList.remove('hidden');
+        document.getElementById('recoveryPassword').value = '';
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e2) {}
+        await enterWorkspace(data.user);
+        showToast('تم تغيير كلمة المرور.');
+      } catch (err) { msg.textContent = authErrorText(err); msg.classList.remove('hidden'); }
+    }
+
     async function handleEntrySubmit(e) {
       if (e) e.preventDefault();
       const email = document.getElementById('entryEmail').value.trim();
@@ -1186,7 +1215,7 @@
       btn.disabled = true;
       try {
         if (authMode === 'signup') {
-          const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { display_name: name } } });
+          const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { display_name: name }, emailRedirectTo: redirectUrl() } });
           if (error) { showEntryMsg('error', authErrorText(error)); return; }
           if (!data.session) {
             showEntryMsg('info', 'تم إنشاء الحساب. افتح رسالة التأكيد في بريدك ثم سجّل الدخول.');
@@ -1262,6 +1291,7 @@
     const CLOUD_MIME = {
       pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
       docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      pdf: 'application/pdf',
       txt: 'text/plain'
     };
 
@@ -1302,12 +1332,12 @@
         <div class="rounded-3xl bg-white/95 border border-slate-200 p-6 shadow-sm space-y-4">
           <div>
             <h3 class="text-lg sm:text-xl font-black text-slate-900">ملفاتي ومشاريعي (تقييم بالذكاء الاصطناعي)</h3>
-            <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">ارفع عرضك (PPTX أو DOCX أو TXT حتى 20 ميجابايت). يُحفظ ملفك في حسابك فقط ولا يراه غيرك.</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">ارفع عرضك (PPTX أو DOCX أو PDF أو TXT حتى 20 ميجابايت). يُحفظ ملفك في حسابك فقط ولا يراه غيرك.</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-2">
               <label for="cloudProject" class="block text-xs font-extrabold text-slate-700">المشروع</label>
-              <select id="cloudProject" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold"></select>
+              <div class="flex gap-2"><select id="cloudProject" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold"></select><button type="button" onclick="deleteCloudProject()" class="rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2 text-xs font-extrabold cursor-pointer">حذف المشروع</button></div>
               <div class="flex gap-2">
                 <input id="newProjectTitle" type="text" maxlength="120" placeholder="اسم مشروع جديد" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-bold" />
                 <button type="button" onclick="createCloudProject()" class="rounded-xl bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 text-xs font-extrabold cursor-pointer">إضافة</button>
@@ -1315,7 +1345,7 @@
             </div>
             <div class="space-y-2">
               <label for="cloudFileInput" class="block text-xs font-extrabold text-slate-700">الملف</label>
-              <input id="cloudFileInput" type="file" accept=".pptx,.docx,.txt" class="block w-full text-xs text-slate-600 file:ml-3 file:rounded-xl file:border-0 file:bg-sky-100 file:px-3.5 file:py-2 file:text-xs file:font-extrabold file:text-sky-900 cursor-pointer" />
+              <input id="cloudFileInput" type="file" accept=".pptx,.docx,.txt,.pdf" class="block w-full text-xs text-slate-600 file:ml-3 file:rounded-xl file:border-0 file:bg-sky-100 file:px-3.5 file:py-2 file:text-xs file:font-extrabold file:text-sky-900 cursor-pointer" />
               <button id="cloudUploadBtn" type="button" onclick="uploadAndReview()" class="rounded-xl bg-accent-600 hover:bg-accent-700 disabled:opacity-60 text-white px-4 py-2 text-xs sm:text-sm font-extrabold cursor-pointer">رفع وتقييم</button>
             </div>
           </div>
@@ -1349,7 +1379,9 @@
               <div class="text-sm font-black text-slate-900">${escapeHtml(f.file_name)}</div>
               <div class="text-[11px] font-bold text-slate-500">${escapeHtml(pname(f.project_id))} — ${escapeHtml(new Date(f.created_at).toLocaleString('ar-EG'))}</div>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+              ${f.review_status === 'done' ? `<button type="button" onclick="downloadReviewReport('${escapeHtml(f.id)}')" class="rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs font-extrabold cursor-pointer">تقرير</button>` : ''}
+              <button type="button" onclick="rereviewCloudFile('${escapeHtml(f.id)}')" class="rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs font-extrabold cursor-pointer">إعادة التقييم</button>
               <button type="button" onclick="downloadCloudFile('${escapeHtml(f.id)}')" class="rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs font-extrabold cursor-pointer">تنزيل</button>
               <button type="button" onclick="deleteCloudFile('${escapeHtml(f.id)}')" class="rounded-lg bg-rose-50 border border-rose-200 text-rose-700 px-3 py-1.5 text-xs font-extrabold cursor-pointer">حذف</button>
             </div>
@@ -1382,7 +1414,7 @@
       if (!sb || !state.userId) { cloudStatus('سجّل الدخول أولاً.', 'error'); return; }
       if (!file) { cloudStatus('اختر ملفاً أولاً.', 'error'); return; }
       const ext = (file.name.split('.').pop() || '').toLowerCase();
-      if (!CLOUD_MIME[ext]) { cloudStatus('الصيغة غير مدعومة. استخدم PPTX أو DOCX أو TXT.', 'error'); return; }
+      if (!CLOUD_MIME[ext]) { cloudStatus('الصيغة غير مدعومة. استخدم PPTX أو DOCX أو PDF أو TXT.', 'error'); return; }
       if (file.size > 20 * 1024 * 1024) { cloudStatus('الملف أكبر من 20 ميجابايت.', 'error'); return; }
       btn.disabled = true;
       let fileId = null;
@@ -1430,6 +1462,94 @@
       document.body.appendChild(a); a.click(); a.remove();
     }
 
+    async function renderProgressSummary() {
+      const el = document.getElementById('progressSummary');
+      if (!el) return;
+      const answered = Object.keys(state.answers || {}).length;
+      const best = Store.get('quizBest', null);
+      let files = '—', projects = '—', avg = '—';
+      if (sb && state.userId) {
+        try {
+          const [f, pr] = await Promise.all([
+            sb.from('files').select('review_status,review').limit(200),
+            sb.from('projects').select('id').limit(200)
+          ]);
+          if (!f.error && f.data) {
+            files = String(f.data.length);
+            const sc = f.data.filter(x => x.review_status === 'done' && x.review && typeof x.review.overall_score === 'number').map(x => x.review.overall_score);
+            if (sc.length) avg = Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) + ' / 100';
+          }
+          if (!pr.error && pr.data) projects = String(pr.data.length);
+        } catch (e) {}
+      }
+      const tile = (label, value) => `<div class="rounded-2xl bg-white/95 border border-slate-200 p-3.5 text-center shadow-2xs"><div class="text-lg sm:text-xl font-black text-brand-900">${escapeHtml(value)}</div><div class="text-[11px] sm:text-xs font-extrabold text-slate-600 mt-0.5">${escapeHtml(label)}</div></div>`;
+      el.innerHTML = tile('أسئلة الاختبار المُجاب عنها', answered + ' / 40') + tile('أفضل نتيجة في الاختبار', best === null ? '—' : best + ' / 40') + tile('ملفاتي ومشاريعي', files + ' ملف — ' + projects + ' مشروع') + tile('متوسط تقييم عروضي', avg);
+    }
+
+    async function rereviewCloudFile(id) {
+      if (!sb || !window.cloudFiles[id]) return;
+      cloudStatus('جاري إعادة التقييم…');
+      const res = await sb.functions.invoke('review-file', { body: { file_id: id } });
+      if (res.error) {
+        let msg = 'تعذّرت إعادة التقييم.';
+        try { if (res.error.context && res.error.context.status === 429) msg = 'وصلت للحد الأقصى من التقييمات هذه الساعة.'; } catch (e) {}
+        cloudStatus(msg, 'error');
+      } else { cloudStatus('تمت إعادة التقييم.', 'ok'); }
+      loadCloudFiles();
+    }
+
+    function downloadReviewReport(id) {
+      const f = window.cloudFiles[id];
+      if (!f || !f.review) return;
+      const r = f.review;
+      const L = [];
+      L.push('تقرير مراجعة: ' + f.file_name);
+      L.push('الدرجة: ' + r.overall_score + ' / 100 — ' + r.decision);
+      L.push('طريقة التقييم: ' + (r.engine === 'ai' ? 'ذكاء اصطناعي' : 'تحليل آلي مبدئي'));
+      L.push('', 'الملخص:', r.summary || '');
+      if ((r.strengths || []).length) { L.push('', 'نقاط القوة:'); r.strengths.forEach(x => L.push('- ' + x)); }
+      if ((r.issues || []).length) {
+        L.push('', 'الملاحظات:');
+        r.issues.forEach((i, n) => L.push((n + 1) + '. [' + i.location + '] ' + i.category + ': ' + i.problem + ' ← ' + i.fix));
+      }
+      const blob = new Blob(['\ufeff' + L.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'تقرير-' + f.file_name.replace(/[^\p{L}\p{N}._ -]/gu, '').slice(0, 60) + '.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    async function deleteMyAccount() {
+      if (!sb || !state.userId) return;
+      const t = prompt('سيتم حذف حسابك وكل مشاريعك وملفاتك ونتائجك نهائياً ولا يمكن التراجع.\nللتأكيد اكتب كلمة: حذف');
+      if (t === null) return;
+      if (t.trim() !== 'حذف') { showToast('لم يتم الحذف: عبارة التأكيد غير صحيحة.'); return; }
+      const res = await sb.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
+      if (res.error) { showToast('تعذّر حذف الحساب. حاول لاحقاً.'); return; }
+      try { Object.keys(localStorage).filter(k => k.indexOf('apqr:') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      returnToLoginScreen();
+      showToast('تم حذف حسابك وكل بياناتك.');
+    }
+
+    async function deleteCloudProject() {
+      const sel = document.getElementById('cloudProject');
+      const id = sel && sel.value;
+      if (!sb || !id) { cloudStatus('اختر مشروعاً لحذفه.', 'error'); return; }
+      if (!confirm('حذف المشروع وكل ملفاته نهائياً؟')) return;
+      const fl = await sb.from('files').select('storage_path').eq('project_id', id);
+      if (fl.error) { cloudStatus('تعذّر حذف المشروع.', 'error'); return; }
+      const paths = (fl.data || []).map(x => x.storage_path);
+      if (paths.length) {
+        const rm = await sb.storage.from('presentations').remove(paths);
+        if (rm.error) { cloudStatus('تعذّر حذف ملفات المشروع.', 'error'); return; }
+      }
+      const del = await sb.from('projects').delete().eq('id', id);
+      if (del.error) { cloudStatus('تعذّر حذف المشروع.', 'error'); return; }
+      cloudStatus('تم حذف المشروع.', 'ok');
+      loadCloudFiles();
+    }
+
     async function deleteCloudFile(id) {
       const f = window.cloudFiles[id];
       if (!f || !sb) return;
@@ -1474,6 +1594,7 @@
       if (gridView) gridView.classList.remove('hidden');
       if (detailView) detailView.classList.add('hidden');
       pushRoute();
+      setTimeout(renderProgressSummary, 0);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2161,12 +2282,12 @@
               <div class="lg:col-span-5 space-y-3">
                 <div>
                   <label for="lectureFileInput" class="block text-xs font-extrabold text-slate-700 mb-1">
-                    رفع ملف للمراجعة (PowerPoint أو Word أو نص)
+                    رفع ملف للمراجعة (PowerPoint أو Word أو PDF أو نص)
                   </label>
                   <input
                     id="lectureFileInput"
                     type="file"
-                    accept=".txt,.md,.csv,.json,.log,.pptx,.docx,text/*"
+                    accept=".txt,.md,.csv,.json,.log,.pptx,.docx,.pdf,text/*"
                     onchange="handleLectureFileLoad(event)"
                     class="block w-full text-xs text-slate-600 file:ml-3 file:rounded-xl file:border-0 file:bg-sky-100 file:px-3.5 file:py-2 file:text-xs file:font-extrabold file:text-sky-900 hover:file:bg-sky-200 cursor-pointer"
                   />
@@ -2213,6 +2334,37 @@
       `;
     }
 
+    let pdfJsPromise = null;
+    function loadPdfJs() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (!pdfJsPromise) {
+        pdfJsPromise = new Promise((resolve, reject) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+          sc.onload = () => {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            resolve(window.pdfjsLib);
+          };
+          sc.onerror = () => { pdfJsPromise = null; reject(new Error('pdfjs')); };
+          document.head.appendChild(sc);
+        });
+      }
+      return pdfJsPromise;
+    }
+    async function extractPdfText(file) {
+      const lib = await loadPdfJs();
+      const doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+      const out = [];
+      const pages = Math.min(doc.numPages, 200);
+      for (let i = 1; i <= pages; i++) {
+        const page = await doc.getPage(i);
+        const content = await page.getTextContent();
+        const line = content.items.map(it => it.str).join(' ').replace(/\s+/g, ' ').trim();
+        if (line) out.push('صفحة ' + i + ': ' + line);
+      }
+      return out.join('\n').normalize('NFKC');
+    }
+
     async function extractFileText(file) {
       const name = file.name.toLowerCase();
       const parseXml = (xml) => new DOMParser().parseFromString(xml, 'application/xml');
@@ -2255,6 +2407,8 @@
         } else {
           text = paraTexts(parseXml(await zip.file('word/document.xml').async('string')), 'p', 't').join('\n');
         }
+      } else if (name.endsWith('.pdf')) {
+        text = await extractPdfText(file);
       } else {
         text = await file.text();
       }
@@ -2268,8 +2422,8 @@
       if (!file || !ta) return;
       const name = file.name.toLowerCase();
       if (file.size > 20 * 1024 * 1024) { showToast('الملف كبير (أكثر من 20 ميجابايت).'); input.value = ''; return; }
-      if (/\.(ppt|doc|pdf)$/.test(name)) {
-        showToast('الصيغة غير مدعومة. احفظ الملف بصيغة PPTX أو DOCX أو انسخ النص.');
+      if (/\.(ppt|doc)$/.test(name)) {
+        showToast('الصيغة غير مدعومة. احفظ الملف بصيغة PPTX أو DOCX أو PDF أو انسخ النص.');
         input.value = ''; return;
       }
       try {
@@ -2788,10 +2942,12 @@
         if (last && el && !el.value) el.value = last;
       } catch (e) {}
       if (sb) {
-        sb.auth.getSession().then(({ data }) => {
+        if (RECOVERY_LINK) showRecoveryForm();
+        else sb.auth.getSession().then(({ data }) => {
           if (data && data.session && !state.userName) enterWorkspace(data.session.user);
         }).catch(() => {});
         sb.auth.onAuthStateChange((event) => {
+          if (event === 'PASSWORD_RECOVERY') showRecoveryForm();
           if (event === 'SIGNED_OUT' && state.userName) returnToLoginScreen();
         });
       }
