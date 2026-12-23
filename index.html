@@ -5,7 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>APQR – منصة تصميم ومراجعة العروض الأكاديمية</title>
   <meta name="description" content="APQR – منصة تصميم ومراجعة العروض الأكاديمية" />
+  <meta name="theme-color" content="#0b3b66" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:title" content="APQR – منصة تصميم ومراجعة العروض الأكاديمية" />
+  <meta property="og:description" content="تدرّب على تصميم العروض الأكاديمية وراجعها: سيناريوهات، نظريات، تشخيص أخطاء، واختبار ذاتي." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b66'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EAP%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -138,9 +146,12 @@
     .text-shift {
       animation: textShift 1.5s ease-in-out infinite;
     }
+    @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+    :focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-brand-600 selection:text-white">
+  <noscript><div style="padding:16px;background:#fef3c7;color:#78350f;font-weight:700;text-align:center">تحتاج المنصة إلى تفعيل JavaScript لتعمل.</div></noscript>
 
   <!-- خلفية تفاعلية مع الماوس -->
   <canvas id="interactiveBgCanvas"></canvas>
@@ -175,50 +186,29 @@
 
       <!-- حقلا الاسم وكلمة المرور فقط -->
       <form id="entryForm" onsubmit="handleEntrySubmit(event)" class="space-y-4" novalidate>
+        <div id="nameRow" class="hidden">
+          <label for="entryName" class="block text-sm font-extrabold text-slate-800 mb-1.5">الاسم</label>
+          <input id="entryName" type="text" autocomplete="name" placeholder="الاسم الذي سيظهر لك" maxlength="60" class="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 transition" />
+        </div>
         <div>
-          <label for="entryName" class="block text-sm font-extrabold text-slate-800 mb-1.5">
-            الاسم
-          </label>
-          <input
-            id="entryName"
-            type="text"
-            required
-            placeholder="أدخل الاسم"
-            class="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 transition"
-          />
+          <label for="entryEmail" class="block text-sm font-extrabold text-slate-800 mb-1.5">البريد الإلكتروني</label>
+          <input id="entryEmail" type="email" autocomplete="email" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 transition" />
+        </div>
+        <div>
+          <label for="entryPassword" class="block text-sm font-extrabold text-slate-800 mb-1.5">كلمة المرور</label>
+          <input id="entryPassword" type="password" autocomplete="current-password" required placeholder="8 أحرف على الأقل" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 transition" />
         </div>
 
-        <div>
-          <label for="entryPassword" class="block text-sm font-extrabold text-slate-800 mb-1.5">
-            كلمة المرور
-          </label>
-          <input
-            id="entryPassword"
-            type="password"
-            required
-            placeholder="أدخل كلمة المرور"
-            class="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 transition"
-          />
-        </div>
+        <p id="entryError" role="alert" class="hidden text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+        <p id="entryInfo" role="status" class="hidden text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5"></p>
 
-        <p id="entryError" class="hidden text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
-          يرجى إدخال الاسم وكلمة المرور للدخول.
-        </p>
-
-        <button
-          type="submit"
-          class="w-full rounded-xl bg-brand-900 hover:bg-brand-800 active:scale-[0.99] text-white font-black text-base py-3.5 px-5 shadow-md transition cursor-pointer"
-        >
+        <button id="entrySubmitBtn" type="submit" class="w-full rounded-xl bg-brand-900 hover:bg-brand-800 active:scale-[0.99] disabled:opacity-60 text-white font-black text-base py-3.5 px-5 shadow-md transition cursor-pointer">
           دخول
         </button>
 
         <div class="text-center pt-1">
-          <button
-            type="button"
-            onclick="fillSampleCredentials()"
-            class="text-xs font-bold text-brand-700 hover:text-brand-900 underline underline-offset-4 cursor-pointer"
-          >
-            إدخال بيانات سريعة للتجربة
+          <button id="authModeToggle" type="button" onclick="toggleAuthMode()" class="text-xs font-bold text-brand-700 hover:text-brand-900 underline underline-offset-4 cursor-pointer">
+            ليس لديك حساب؟ أنشئ حساباً جديداً
           </button>
         </div>
       </form>
@@ -895,6 +885,7 @@
         arrowsRepetition: false,
         scientificAccuracy: false
       },
+      userId: null,
       overtimeSec: 38,
       answers: {},
       ideaCursor: 0,
@@ -909,6 +900,68 @@
         ]
       }
     };
+
+    /* ---------- أدوات مساعدة: حماية، تخزين محلي، مسارات ---------- */
+    function escapeHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // تخزين محلي لكل مستخدم (على نفس المتصفح فقط). يمكن استبداله لاحقاً بقاعدة بيانات (Supabase).
+    const Store = {
+      user: '',
+      key(n) { return 'apqr:' + this.user + ':' + n; },
+      get(n, d) {
+        try { const v = localStorage.getItem(this.key(n)); return v == null ? d : JSON.parse(v); }
+        catch (e) { return d; }
+      },
+      set(n, v) { try { localStorage.setItem(this.key(n), JSON.stringify(v)); } catch (e) {} },
+      remove(n) { try { localStorage.removeItem(this.key(n)); } catch (e) {} }
+    };
+
+    const VALID_MODULES = ['scenario', 'theories', 'errors', 'ai', 'quiz', 'idea_model'];
+    let routeLock = false;
+
+    function currentRoute() {
+      const parts = [];
+      if (state.currentModule) parts.push('m=' + state.currentModule);
+      if (state.selectedCategoryId) parts.push('c=' + encodeURIComponent(state.selectedCategoryId));
+      if (state.selectedTheoryId) parts.push('t=' + encodeURIComponent(state.selectedTheoryId));
+      return parts.length ? '#' + parts.join('&') : '';
+    }
+
+    function pushRoute() {
+      if (routeLock || !state.userName) return;
+      const h = currentRoute();
+      if (h === location.hash || (h === '' && location.hash === '')) return;
+      try { history.pushState(null, '', h || (location.pathname + location.search)); } catch (e) {}
+    }
+
+    function applyRoute() {
+      if (!state.userName) return;
+      const params = new URLSearchParams(location.hash.replace(/^#/, ''));
+      const m = params.get('m');
+      routeLock = true;
+      try {
+        if (!m || VALID_MODULES.indexOf(m) === -1) {
+          openHomeSquares();
+        } else {
+          selectWorkspaceModule(m);
+          const c = params.get('c');
+          const t = params.get('t');
+          if (m === 'scenario' && c && AUDIENCE_CATEGORIES.some(x => String(x.id) === c)) {
+            state.selectedCategoryId = AUDIENCE_CATEGORIES.find(x => String(x.id) === c).id;
+            renderCurrentModuleView();
+          }
+          if (m === 'theories' && t && PRESENTATION_THEORIES.some(x => String(x.id) === t)) {
+            state.selectedTheoryId = PRESENTATION_THEORIES.find(x => String(x.id) === t).id;
+            renderCurrentModuleView();
+          }
+        }
+      } finally { routeLock = false; }
+    }
+    window.addEventListener('popstate', applyRoute);
 
     let timerHandle = null;
     let toastHandle = null;
@@ -970,6 +1023,7 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let w = (canvas.width = window.innerWidth);
       let h = (canvas.height = window.innerHeight);
 
@@ -1069,7 +1123,7 @@
           }
         }
 
-        requestAnimationFrame(renderFrame);
+        if (!reduceMotion) requestAnimationFrame(renderFrame);
       }
 
       requestAnimationFrame(renderFrame);
@@ -1078,46 +1132,325 @@
     /* =====================================================================
      * 8. الدخول والتنقل بين الشاشات
      * ===================================================================== */
-    function fillSampleCredentials() {
-      const nameEl = document.getElementById('entryName');
-      const passEl = document.getElementById('entryPassword');
-      const errEl = document.getElementById('entryError');
-      if (nameEl) nameEl.value = 'مستخدم APQR';
-      if (passEl) passEl.value = '123456';
-      if (errEl) errEl.classList.add('hidden');
+    /* ---------- Supabase: الاتصال والدخول الحقيقي ---------- */
+    const SUPABASE_URL = 'https://vrgwwycbzzilrzlxfyct.supabase.co';
+    // مفتاح "publishable" مصمم ليظهر في كود الصفحة؛ الحماية الفعلية تأتي من قواعد RLS في قاعدة البيانات.
+    const SUPABASE_KEY = 'sb_publishable_LoMne4yaaWNtSP1BCt7K1g_6ojJkFyT';
+    let sb = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) { sb = null; }
+
+    let authMode = 'signin';
+    function showEntryMsg(kind, msg) {
+      const err = document.getElementById('entryError');
+      const info = document.getElementById('entryInfo');
+      if (err) { err.classList.add('hidden'); err.textContent = ''; }
+      if (info) { info.classList.add('hidden'); info.textContent = ''; }
+      const el = kind === 'error' ? err : kind === 'info' ? info : null;
+      if (el && msg) { el.textContent = msg; el.classList.remove('hidden'); }
+    }
+    function toggleAuthMode() {
+      authMode = authMode === 'signin' ? 'signup' : 'signin';
+      const up = authMode === 'signup';
+      document.getElementById('nameRow').classList.toggle('hidden', !up);
+      document.getElementById('entrySubmitBtn').textContent = up ? 'إنشاء الحساب' : 'دخول';
+      document.getElementById('authModeToggle').textContent = up ? 'لديك حساب؟ سجّل الدخول' : 'ليس لديك حساب؟ أنشئ حساباً جديداً';
+      document.getElementById('entryPassword').setAttribute('autocomplete', up ? 'new-password' : 'current-password');
+      showEntryMsg(null, '');
+    }
+    function authErrorText(error) {
+      const m = String((error && error.message) || '').toLowerCase();
+      if (m.includes('invalid login')) return 'البريد أو كلمة المرور غير صحيحة.';
+      if (m.includes('already registered') || m.includes('already been registered')) return 'هذا البريد مسجّل بالفعل، سجّل الدخول.';
+      if (m.includes('email not confirmed')) return 'لم يتم تأكيد البريد بعد. افتح رسالة التأكيد في بريدك.';
+      if (m.includes('rate limit') || m.includes('too many')) return 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.';
+      if (m.includes('password')) return 'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل.';
+      if (m.includes('fetch') || m.includes('network')) return 'تعذّر الاتصال بالإنترنت.';
+      return 'تعذّر تنفيذ الطلب. حاول مرة أخرى.';
     }
 
-    function handleEntrySubmit(e) {
+    async function handleEntrySubmit(e) {
       if (e) e.preventDefault();
-      const nameEl = document.getElementById('entryName');
-      const passEl = document.getElementById('entryPassword');
-      const errEl = document.getElementById('entryError');
-
-      const nameVal = nameEl ? nameEl.value.trim() : '';
-      const passVal = passEl ? passEl.value.trim() : '';
-
-      if (!nameVal || !passVal) {
-        if (errEl) errEl.classList.remove('hidden');
-        return;
+      const email = document.getElementById('entryEmail').value.trim();
+      const pass = document.getElementById('entryPassword').value;
+      const name = document.getElementById('entryName').value.trim();
+      const btn = document.getElementById('entrySubmitBtn');
+      showEntryMsg(null, '');
+      if (!sb) { showEntryMsg('error', 'تعذّر تحميل خدمة الدخول. تحقق من الإنترنت وأعد تحميل الصفحة.'); return; }
+      if (!/^\S+@\S+\.\S+$/.test(email)) { showEntryMsg('error', 'أدخل بريداً إلكترونياً صحيحاً.'); return; }
+      if (pass.length < 8) { showEntryMsg('error', 'كلمة المرور يجب ألا تقل عن 8 أحرف.'); return; }
+      if (authMode === 'signup' && !name) { showEntryMsg('error', 'أدخل اسمك.'); return; }
+      btn.disabled = true;
+      try {
+        if (authMode === 'signup') {
+          const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { display_name: name } } });
+          if (error) { showEntryMsg('error', authErrorText(error)); return; }
+          if (!data.session) {
+            showEntryMsg('info', 'تم إنشاء الحساب. افتح رسالة التأكيد في بريدك ثم سجّل الدخول.');
+            toggleAuthMode();
+            showEntryMsg('info', 'تم إنشاء الحساب. افتح رسالة التأكيد في بريدك ثم سجّل الدخول.');
+            return;
+          }
+          await enterWorkspace(data.session.user);
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+          if (error) { showEntryMsg('error', authErrorText(error)); return; }
+          await enterWorkspace(data.user);
+        }
+        try { localStorage.setItem('apqr:lastEmail', email); } catch (e2) {}
+      } catch (err) {
+        showEntryMsg('error', authErrorText(err));
+      } finally {
+        btn.disabled = false;
       }
+    }
 
-      if (errEl) errEl.classList.add('hidden');
-      state.userName = nameVal;
+    async function enterWorkspace(user) {
+      const meta = (user && user.user_metadata) || {};
+      state.userName = String(meta.display_name || (user.email || '').split('@')[0] || 'مستخدم').slice(0, 60);
+      state.userId = user.id;
+      Store.user = user.id;
+      state.answers = Store.get('quizAnswers', {});
+
+      // تحميل تقدم الاختبار المحفوظ في قاعدة البيانات
+      try {
+        const { data } = await sb.from('quiz_progress').select('answers,best_score').maybeSingle();
+        if (data && data.answers && Object.keys(data.answers).length) {
+          const remote = {};
+          Object.keys(data.answers).forEach(k => { remote[k] = data.answers[k]; });
+          state.answers = remote;
+          Store.set('quizAnswers', remote);
+        } else if (Object.keys(state.answers).length) {
+          scheduleQuizSync();
+        }
+        if (data && typeof data.best_score === 'number') Store.set('quizBest', data.best_score);
+      } catch (e) { /* نكمل بالنسخة المحلية */ }
 
       const userLabel = document.getElementById('activeUserLabel');
-      if (userLabel) userLabel.textContent = nameVal;
-
+      if (userLabel) userLabel.textContent = state.userName;
       const entrySec = document.getElementById('entryScreen');
       const wsContainer = document.getElementById('workspaceContainer');
       if (entrySec) entrySec.classList.add('hidden');
       if (wsContainer) wsContainer.classList.remove('hidden');
+      document.getElementById('entryPassword').value = '';
 
-      openHomeSquares();
-      showToast(`مرحباً بك يا ${nameVal}`);
+      if (location.hash.length > 2) applyRoute(); else openHomeSquares();
+      showToast('مرحباً بك يا ' + state.userName);
+    }
+
+    let quizSyncTimer = null;
+    function scheduleQuizSync() {
+      if (!sb || !state.userId) return;
+      clearTimeout(quizSyncTimer);
+      quizSyncTimer = setTimeout(async () => {
+        try {
+          await sb.from('quiz_progress').upsert({
+            user_id: state.userId,
+            answers: state.answers,
+            best_score: Store.get('quizBest', null)
+          }, { onConflict: 'user_id' });
+        } catch (e) { /* يُعاد عند الإجابة التالية */ }
+      }, 800);
+    }
+
+    /* ---------- الملفات والمشاريع السحابية + التقييم بالذكاء الاصطناعي ---------- */
+    window.cloudFiles = {};
+    window.cloudProjects = [];
+    const CLOUD_MIME = {
+      pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      txt: 'text/plain'
+    };
+
+    function cloudStatus(msg, kind) {
+      const el = document.getElementById('cloudStatus');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.className = 'text-xs font-extrabold ' + (kind === 'error' ? 'text-rose-700' : kind === 'ok' ? 'text-emerald-700' : 'text-slate-600');
+    }
+
+    function renderReviewHtml(r) {
+      if (!r || r.error) return '<div class="text-xs font-bold text-rose-700">لا يوجد تقييم لهذا الملف.</div>';
+      const e = escapeHtml;
+      const engine = r.engine === 'ai' ? 'تقييم بالذكاء الاصطناعي' : 'تحليل آلي مبدئي (بدون ذكاء اصطناعي)';
+      const strengths = (r.strengths || []).map(x => `<li>${e(x)}</li>`).join('');
+      const issues = (r.issues || []).map(i => `
+        <tr class="border-b border-slate-200 last:border-b-0">
+          <td class="p-2 font-bold">${e(i.location)}</td>
+          <td class="p-2">${e(i.category)}</td>
+          <td class="p-2">${e(i.problem)}</td>
+          <td class="p-2">${e(i.fix)}</td>
+        </tr>`).join('');
+      return `
+        <div class="space-y-2 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-full bg-brand-900 text-white px-3 py-0.5 font-black">${e(r.overall_score)} / 100</span>
+            <span class="font-black text-slate-900">${e(r.decision)}</span>
+            <span class="text-[11px] font-bold text-slate-500">${e(engine)}</span>
+          </div>
+          <p class="font-semibold text-slate-700">${e(r.summary)}</p>
+          ${strengths ? `<div><div class="font-extrabold text-emerald-800">نقاط القوة</div><ul class="list-disc pr-5 font-semibold text-slate-700">${strengths}</ul></div>` : ''}
+          ${issues ? `<div class="overflow-x-auto"><table class="w-full text-right border-collapse"><thead class="bg-slate-100"><tr><th class="p-2">الموضع</th><th class="p-2">الفئة</th><th class="p-2">المشكلة</th><th class="p-2">التصحيح</th></tr></thead><tbody>${issues}</tbody></table></div>` : ''}
+        </div>`;
+    }
+
+    function buildCloudFilesCard() {
+      return `
+        <div class="rounded-3xl bg-white/95 border border-slate-200 p-6 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900">ملفاتي ومشاريعي (تقييم بالذكاء الاصطناعي)</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">ارفع عرضك (PPTX أو DOCX أو TXT حتى 20 ميجابايت). يُحفظ ملفك في حسابك فقط ولا يراه غيرك.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label for="cloudProject" class="block text-xs font-extrabold text-slate-700">المشروع</label>
+              <select id="cloudProject" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold"></select>
+              <div class="flex gap-2">
+                <input id="newProjectTitle" type="text" maxlength="120" placeholder="اسم مشروع جديد" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-bold" />
+                <button type="button" onclick="createCloudProject()" class="rounded-xl bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 text-xs font-extrabold cursor-pointer">إضافة</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <label for="cloudFileInput" class="block text-xs font-extrabold text-slate-700">الملف</label>
+              <input id="cloudFileInput" type="file" accept=".pptx,.docx,.txt" class="block w-full text-xs text-slate-600 file:ml-3 file:rounded-xl file:border-0 file:bg-sky-100 file:px-3.5 file:py-2 file:text-xs file:font-extrabold file:text-sky-900 cursor-pointer" />
+              <button id="cloudUploadBtn" type="button" onclick="uploadAndReview()" class="rounded-xl bg-accent-600 hover:bg-accent-700 disabled:opacity-60 text-white px-4 py-2 text-xs sm:text-sm font-extrabold cursor-pointer">رفع وتقييم</button>
+            </div>
+          </div>
+          <div id="cloudStatus" class="text-xs font-extrabold text-slate-600" role="status"></div>
+          <div id="cloudFilesList" class="space-y-3"></div>
+        </div>`;
+    }
+
+    async function loadCloudFiles() {
+      const list = document.getElementById('cloudFilesList');
+      const sel = document.getElementById('cloudProject');
+      if (!list || !sel) return;
+      if (!sb || !state.userId) { list.textContent = 'سجّل الدخول لعرض ملفاتك.'; return; }
+      const keep = sel.value;
+      const [pr, fr] = await Promise.all([
+        sb.from('projects').select('id,title').order('created_at', { ascending: false }),
+        sb.from('files').select('id,file_name,created_at,review_status,review,project_id,storage_path').order('created_at', { ascending: false }).limit(30)
+      ]);
+      if (pr.error || fr.error) { list.textContent = 'تعذّر تحميل البيانات.'; return; }
+      window.cloudProjects = pr.data || [];
+      window.cloudFiles = {};
+      (fr.data || []).forEach(f => { window.cloudFiles[f.id] = f; });
+      sel.innerHTML = '<option value="">بدون مشروع</option>' + window.cloudProjects.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`).join('');
+      if (keep) sel.value = keep;
+      const pname = (id) => { const p = window.cloudProjects.find(x => x.id === id); return p ? p.title : 'بدون مشروع'; };
+      if (!(fr.data || []).length) { list.innerHTML = '<div class="text-xs font-bold text-slate-500">لا توجد ملفات بعد.</div>'; return; }
+      list.innerHTML = fr.data.map(f => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-black text-slate-900">${escapeHtml(f.file_name)}</div>
+              <div class="text-[11px] font-bold text-slate-500">${escapeHtml(pname(f.project_id))} — ${escapeHtml(new Date(f.created_at).toLocaleString('ar-EG'))}</div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="downloadCloudFile('${escapeHtml(f.id)}')" class="rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs font-extrabold cursor-pointer">تنزيل</button>
+              <button type="button" onclick="deleteCloudFile('${escapeHtml(f.id)}')" class="rounded-lg bg-rose-50 border border-rose-200 text-rose-700 px-3 py-1.5 text-xs font-extrabold cursor-pointer">حذف</button>
+            </div>
+          </div>
+          <details ${f.review_status === 'done' ? '' : ''} class="rounded-xl bg-white border border-slate-200 p-3">
+            <summary class="cursor-pointer text-xs font-extrabold text-brand-800">${f.review_status === 'done' ? 'عرض التقييم' : f.review_status === 'failed' ? 'فشل التقييم' : 'قيد التقييم'}</summary>
+            <div class="mt-2">${f.review_status === 'done' ? renderReviewHtml(f.review) : '<div class="text-xs font-bold text-slate-500">لا يوجد تقييم.</div>'}</div>
+          </details>
+        </div>`).join('');
+    }
+
+    async function createCloudProject() {
+      const inp = document.getElementById('newProjectTitle');
+      const title = inp ? inp.value.trim() : '';
+      if (!sb || !state.userId) return;
+      if (!title) { cloudStatus('اكتب اسم المشروع.', 'error'); return; }
+      const { data, error } = await sb.from('projects').insert({ title }).select('id').single();
+      if (error) { cloudStatus('تعذّر إنشاء المشروع.', 'error'); return; }
+      inp.value = '';
+      await loadCloudFiles();
+      const sel = document.getElementById('cloudProject');
+      if (sel && data) sel.value = data.id;
+      cloudStatus('تم إنشاء المشروع.', 'ok');
+    }
+
+    async function uploadAndReview() {
+      const fileEl = document.getElementById('cloudFileInput');
+      const btn = document.getElementById('cloudUploadBtn');
+      const file = fileEl && fileEl.files && fileEl.files[0];
+      if (!sb || !state.userId) { cloudStatus('سجّل الدخول أولاً.', 'error'); return; }
+      if (!file) { cloudStatus('اختر ملفاً أولاً.', 'error'); return; }
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (!CLOUD_MIME[ext]) { cloudStatus('الصيغة غير مدعومة. استخدم PPTX أو DOCX أو TXT.', 'error'); return; }
+      if (file.size > 20 * 1024 * 1024) { cloudStatus('الملف أكبر من 20 ميجابايت.', 'error'); return; }
+      btn.disabled = true;
+      let fileId = null;
+      try {
+        cloudStatus('جاري قراءة الملف…');
+        const text = await extractFileText(file);
+        if (!text.trim()) { cloudStatus('لم أجد نصاً داخل الملف.', 'error'); return; }
+        cloudStatus('جاري الرفع…');
+        const path = state.userId + '/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '.' + ext;
+        const up = await sb.storage.from('presentations').upload(path, file, { contentType: CLOUD_MIME[ext] });
+        if (up.error) { cloudStatus('تعذّر رفع الملف.', 'error'); return; }
+        const projectId = document.getElementById('cloudProject').value || null;
+        const ins = await sb.from('files').insert({
+          project_id: projectId, storage_path: path, file_name: file.name.slice(0, 200),
+          mime_type: CLOUD_MIME[ext], size_bytes: file.size, extracted_text: text.slice(0, 200000)
+        }).select('id').single();
+        if (ins.error) { await sb.storage.from('presentations').remove([path]); cloudStatus('تعذّر حفظ بيانات الملف.', 'error'); return; }
+        fileId = ins.data.id;
+        cloudStatus('جاري التقييم بالذكاء الاصطناعي…');
+        const res = await sb.functions.invoke('review-file', { body: { file_id: fileId } });
+        if (res.error) {
+          let msg = 'تعذّر تقييم الملف، لكنه محفوظ في حسابك.';
+          try { const ctx = res.error.context; if (ctx && ctx.status === 429) msg = 'وصلت للحد الأقصى من التقييمات هذه الساعة. حاول لاحقاً.'; } catch (e) {}
+          cloudStatus(msg, 'error');
+        } else {
+          cloudStatus('تم الرفع والتقييم.', 'ok');
+        }
+        fileEl.value = '';
+      } catch (e) {
+        console.error(e);
+        cloudStatus('حدث خطأ غير متوقع.', 'error');
+      } finally {
+        btn.disabled = false;
+        await loadCloudFiles();
+      }
+    }
+
+    async function downloadCloudFile(id) {
+      const f = window.cloudFiles[id];
+      if (!f || !sb) return;
+      const { data, error } = await sb.storage.from('presentations').createSignedUrl(f.storage_path, 60, { download: f.file_name });
+      if (error || !data) { cloudStatus('تعذّر إنشاء رابط التنزيل.', 'error'); return; }
+      const a = document.createElement('a');
+      a.href = data.signedUrl; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    async function deleteCloudFile(id) {
+      const f = window.cloudFiles[id];
+      if (!f || !sb) return;
+      if (!confirm('حذف الملف نهائياً؟')) return;
+      const rm = await sb.storage.from('presentations').remove([f.storage_path]);
+      if (rm.error) { cloudStatus('تعذّر حذف الملف.', 'error'); return; }
+      const del = await sb.from('files').delete().eq('id', id);
+      if (del.error) { cloudStatus('تعذّر حذف السجل.', 'error'); return; }
+      cloudStatus('تم الحذف.', 'ok');
+      loadCloudFiles();
     }
 
     function returnToLoginScreen() {
       stopOvertimeClock();
+      state.userName = '';
+      state.userId = null;
+      Store.user = '';
+      state.answers = {};
+      clearTimeout(quizSyncTimer);
+      if (sb) { try { sb.auth.signOut(); } catch (e) {} }
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
       state.currentModule = null;
       state.selectedCategoryId = null;
       state.selectedTheoryId = null;
@@ -1140,6 +1473,7 @@
       const detailView = document.getElementById('moduleDetailView');
       if (gridView) gridView.classList.remove('hidden');
       if (detailView) detailView.classList.add('hidden');
+      pushRoute();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1188,6 +1522,7 @@
         idea_model: 'فكرة ونموذج العرض'
       };
 
+      pushRoute();
       const mainTitle = moduleNames[state.currentModule] || '';
 
       if (state.currentModule === 'scenario' && state.selectedCategoryId) {
@@ -1228,6 +1563,7 @@
           break;
         case 'ai':
           content.innerHTML = buildAiEvaluatorView();
+          setTimeout(loadCloudFiles, 0);
           break;
         case 'quiz':
           content.innerHTML = buildFortyQuizView();
@@ -1816,6 +2152,8 @@
             <pre class="rounded-2xl bg-slate-950 text-slate-100 p-4 text-xs sm:text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap font-sans">${AI_EVAL_PROMPT}</pre>
           </div>
 
+          ${buildCloudFilesCard()}
+
           <div class="rounded-3xl bg-white/95 border border-slate-200 p-6 shadow-sm space-y-5">
             <h3 class="text-lg sm:text-xl font-black text-slate-900">فحص نص المحاضرة أو الشرائح</h3>
 
@@ -1823,12 +2161,12 @@
               <div class="lg:col-span-5 space-y-3">
                 <div>
                   <label for="lectureFileInput" class="block text-xs font-extrabold text-slate-700 mb-1">
-                    رفع ملف نصي للمراجعة
+                    رفع ملف للمراجعة (PowerPoint أو Word أو نص)
                   </label>
                   <input
                     id="lectureFileInput"
                     type="file"
-                    accept=".txt,.md,.csv,.json,.log,text/*"
+                    accept=".txt,.md,.csv,.json,.log,.pptx,.docx,text/*"
                     onchange="handleLectureFileLoad(event)"
                     class="block w-full text-xs text-slate-600 file:ml-3 file:rounded-xl file:border-0 file:bg-sky-100 file:px-3.5 file:py-2 file:text-xs file:font-extrabold file:text-sky-900 hover:file:bg-sky-200 cursor-pointer"
                   />
@@ -1875,18 +2213,91 @@
       `;
     }
 
-    function handleLectureFileLoad(ev) {
-      const file = ev.target.files && ev.target.files[0];
+    async function extractFileText(file) {
+      const name = file.name.toLowerCase();
+      const parseXml = (xml) => new DOMParser().parseFromString(xml, 'application/xml');
+      const paraTexts = (doc, pTag, tTag) => {
+        const out = [];
+        Array.from(doc.getElementsByTagNameNS('*', pTag)).forEach(p => {
+          const t = Array.from(p.getElementsByTagNameNS('*', tTag)).map(n => n.textContent).join('');
+          if (t.trim()) out.push(t.trim());
+        });
+        return out;
+      };
+      let text = '';
+      if (name.endsWith('.pptx') || name.endsWith('.docx')) {
+        if (typeof JSZip === 'undefined') throw new Error('jszip');
+        const zip = await JSZip.loadAsync(await file.arrayBuffer());
+        if (name.endsWith('.pptx')) {
+          let order = [];
+          try {
+            const pres = parseXml(await zip.file('ppt/presentation.xml').async('string'));
+            const rels = parseXml(await zip.file('ppt/_rels/presentation.xml.rels').async('string'));
+            const map = {};
+            Array.from(rels.getElementsByTagNameNS('*', 'Relationship')).forEach(r => { map[r.getAttribute('Id')] = r.getAttribute('Target'); });
+            Array.from(pres.getElementsByTagNameNS('*', 'sldId')).forEach(n => {
+              const rid = n.getAttribute('r:id') || n.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+              const tg = map[rid];
+              if (tg) order.push('ppt/' + tg.replace(/^\/?(ppt\/)?/, ''));
+            });
+          } catch (e) { order = []; }
+          order = order.filter(f => zip.file(f));
+          if (!order.length) {
+            order = Object.keys(zip.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f))
+              .sort((a, b) => parseInt(a.match(/(\d+)\.xml$/)[1], 10) - parseInt(b.match(/(\d+)\.xml$/)[1], 10));
+          }
+          const slides = [];
+          for (let k = 0; k < order.length; k++) {
+            const parts = paraTexts(parseXml(await zip.file(order[k]).async('string')), 'p', 't');
+            slides.push('شريحة ' + (k + 1) + ': ' + parts.join(' | '));
+          }
+          text = slides.join('\n');
+        } else {
+          text = paraTexts(parseXml(await zip.file('word/document.xml').async('string')), 'p', 't').join('\n');
+        }
+      } else {
+        text = await file.text();
+      }
+      return text.length > 200000 ? text.slice(0, 200000) : text;
+    }
+
+    async function handleLectureFileLoad(ev) {
+      const input = ev.target;
+      const file = input.files && input.files[0];
       const ta = document.getElementById('lectureTextInput');
       if (!file || !ta) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        if (e.target && typeof e.target.result === 'string') {
-          ta.value = e.target.result;
-          showToast(`تم تحميل الملف: ${file.name}`);
-        }
+      const name = file.name.toLowerCase();
+      if (file.size > 20 * 1024 * 1024) { showToast('الملف كبير (أكثر من 20 ميجابايت).'); input.value = ''; return; }
+      if (/\.(ppt|doc|pdf)$/.test(name)) {
+        showToast('الصيغة غير مدعومة. احفظ الملف بصيغة PPTX أو DOCX أو انسخ النص.');
+        input.value = ''; return;
+      }
+      try {
+        const text = await extractFileText(file);
+        if (!text.trim()) { showToast('لم أجد نصاً داخل الملف.'); }
+        else { ta.value = text; showToast('تم تحميل الملف: ' + file.name); }
+      } catch (e) {
+        showToast('تعذّرت قراءة الملف. تأكد أنه سليم.');
+      }
+      input.value = '';
+    }
+
+    function exportDiagnosticCsv() {
+      const rows = window.lastDiagnosticRows || [];
+      if (!rows.length) return;
+      const cell = (v) => {
+        let t = String(v == null ? '' : v);
+        if (/^[=+\-@]/.test(t)) t = "'" + t;
+        return '"' + t.replace(/"/g, '""') + '"';
       };
-      reader.readAsText(file, 'utf-8');
+      const head = ['العنصر / الموضع', 'الفئة', 'الملاحظة', 'التصحيح المقترح', 'التحقق / المصدر', 'القرار'];
+      const lines = [head.map(cell).join(',')].concat(rows.map(r => [r.element, r.category, r.finding, r.fix, r.verify, r.decision].map(cell).join(',')));
+      const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'apqr-diagnostic.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
     function loadSampleLectureText() {
@@ -1903,6 +2314,7 @@
 
       const raw = ta.value.trim();
       if (!raw) {
+        container.className = 'rounded-2xl border border-slate-200 bg-slate-50 p-4 overflow-x-auto min-h-[240px] flex items-center justify-center text-center text-xs sm:text-sm font-bold text-slate-500';
         container.innerHTML = `<div class="text-rose-700 font-extrabold">يرجى إدخال نص المحاضرة أو رفع ملف أولاً.</div>`;
         return;
       }
@@ -1910,42 +2322,91 @@
       const words = raw.split(/\s+/).filter(Boolean).length;
       const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
       const hasRef = /(مرجع|مصدر|دراسة|نظرية|توثيق|مراجع)/i.test(raw);
+      const wc = (t) => t.split(/\s+/).filter(Boolean).length;
+      const short = (t, n) => (t.length > n ? t.slice(0, n) + '…' : t);
 
-      const tableRows = [
-        {
-          element: lines[0] ? lines[0].slice(0, 36) : 'العنوان / المقدمة',
-          category: 'تنظيم ووضوح الفكرة',
-          finding: lines.length > 1 ? `رُصدت ${lines.length} أجزاء/أسطر في النص.` : 'مقطع نصي واحد قصير.',
-          fix: 'تأكد من وضوح الفكرة المحورية وترابط الأجزاء.',
-          verify: 'فحص بنيوي أولي',
-          decision: 'مقبول للمراجعة'
-        },
-        {
-          element: 'كثافة المحتوى النصي',
-          category: 'تصميم بصري وتركيز',
-          finding: words > 45 ? `عدد الكلمات (${words}) مرتفع نسبياً.` : `عدد الكلمات (${words}) موجز مبدئياً.`,
-          fix: words > 45 ? 'قسّم المحتوى أو اختصر النقاط دون فقدان المعنى.' : 'حافظ على الإيجاز وعناوين التركيز.',
-          verify: 'فحص طول النص',
-          decision: words > 45 ? 'يحتاج اختصاراً' : 'مناسب'
-        },
-        {
-          element: 'الأدلة والمصادر',
-          category: 'دقة علمية وموثوقية',
-          finding: hasRef ? 'توجد إشارات لمصادر أو مفاهيم تحتاج مطابقة.' : 'لا توجد مراجع مذكورة صراحة في النص.',
-          fix: 'أضف مراجع موثقة وقابلة للتحقق لأي ادعاء علمي.',
-          verify: hasRef ? 'يحتاج مطابقة المصدر' : 'يحتاج تحقق من مصدر',
-          decision: 'تعليق للتحقق'
+      const rows = [];
+      rows.push({
+        element: lines[0] ? short(lines[0], 36) : 'العنوان / المقدمة',
+        category: 'تنظيم ووضوح الفكرة',
+        finding: lines.length > 1 ? `رُصدت ${lines.length} أجزاء/أسطر في النص.` : 'مقطع نصي واحد قصير.',
+        fix: 'تأكد من وضوح الفكرة المحورية وترابط الأجزاء.',
+        verify: 'فحص بنيوي أولي',
+        decision: 'مقبول للمراجعة'
+      });
+      rows.push({
+        element: 'كثافة المحتوى النصي',
+        category: 'تصميم بصري وتركيز',
+        finding: words > 45 ? `عدد الكلمات (${words}) مرتفع نسبياً.` : `عدد الكلمات (${words}) موجز مبدئياً.`,
+        fix: words > 45 ? 'قسّم المحتوى أو اختصر النقاط دون فقدان المعنى.' : 'حافظ على الإيجاز وعناوين التركيز.',
+        verify: 'فحص طول النص',
+        decision: words > 45 ? 'يحتاج اختصاراً' : 'مناسب'
+      });
+
+      let crowded = 0;
+      lines.forEach((l, idx) => {
+        const n = wc(l);
+        if (n > 45 && crowded < 8) {
+          crowded++;
+          rows.push({
+            element: `السطر ${idx + 1}: ${short(l, 30)}`,
+            category: 'تصميم بصري وتركيز',
+            finding: `الشريحة/السطر مزدحم (${n} كلمة).`,
+            fix: 'وزّع الفكرة على نقاط قصيرة أو شريحتين.',
+            verify: 'فحص طول السطر',
+            decision: 'يحتاج اختصاراً'
+          });
         }
-      ];
+      });
 
-      const bodyRows = tableRows.map(r => `
+      let repeats = 0;
+      const rx = /(?:^|[\s|])(\p{L}{2,})\s+\1(?=[\s|.,،:؛!?]|$)/gu;
+      lines.forEach((l, idx) => {
+        let m;
+        rx.lastIndex = 0;
+        while ((m = rx.exec(l)) && repeats < 8) {
+          repeats++;
+          rows.push({
+            element: `السطر ${idx + 1}`,
+            category: 'لغة وصياغة',
+            finding: `تكرار متجاور للكلمة «${m[1]}».`,
+            fix: 'احذف التكرار أو أعد صياغة الجملة.',
+            verify: 'فحص لغوي آلي',
+            decision: 'تصحيح مقترح'
+          });
+        }
+      });
+
+      if (/(الثالث|المستوى الثالث)/.test(raw) && /(بلوم|تصنيف)/.test(raw) && !/(تركيب)/.test(raw)) {
+        rows.push({
+          element: 'مستويات بلوم',
+          category: 'دقة علمية وموثوقية',
+          finding: 'ذُكر «الثالث» مع بلوم دون «التركيب».',
+          fix: 'تحقق من ترتيب المستويات في المرجع المعتمد.',
+          verify: 'يحتاج تحقق من مصدر',
+          decision: 'تعليق للتحقق'
+        });
+      }
+
+      rows.push({
+        element: 'الأدلة والمصادر',
+        category: 'دقة علمية وموثوقية',
+        finding: hasRef ? 'توجد إشارات لمصادر أو مفاهيم تحتاج مطابقة.' : 'لا توجد مراجع مذكورة صراحة في النص.',
+        fix: 'أضف مراجع موثقة وقابلة للتحقق لأي ادعاء علمي.',
+        verify: hasRef ? 'يحتاج مطابقة المصدر' : 'يحتاج تحقق من مصدر',
+        decision: 'تعليق للتحقق'
+      });
+
+      window.lastDiagnosticRows = rows;
+      const e = escapeHtml;
+      const bodyRows = rows.map(r => `
         <tr class="border-b border-slate-200 last:border-b-0 bg-white">
-          <td class="p-3 font-bold text-slate-900">${r.element}</td>
-          <td class="p-3 font-bold text-brand-800">${r.category}</td>
-          <td class="p-3 text-slate-700">${r.finding}</td>
-          <td class="p-3 text-slate-700">${r.fix}</td>
-          <td class="p-3 font-bold text-amber-800">${r.verify}</td>
-          <td class="p-3 font-black text-slate-900">${r.decision}</td>
+          <td class="p-3 font-bold text-slate-900">${e(r.element)}</td>
+          <td class="p-3 font-bold text-brand-800">${e(r.category)}</td>
+          <td class="p-3 text-slate-700">${e(r.finding)}</td>
+          <td class="p-3 text-slate-700">${e(r.fix)}</td>
+          <td class="p-3 font-bold text-amber-800">${e(r.verify)}</td>
+          <td class="p-3 font-black text-slate-900">${e(r.decision)}</td>
         </tr>
       `).join('');
 
@@ -1964,6 +2425,10 @@
           </thead>
           <tbody>${bodyRows}</tbody>
         </table>
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 border-t border-slate-200 bg-slate-50">
+          <span class="text-[11px] sm:text-xs font-bold text-slate-600">عدد الملاحظات: ${rows.length} — تحليل آلي مبدئي، لا يغني عن المراجعة البشرية.</span>
+          <button type="button" onclick="exportDiagnosticCsv()" class="rounded-xl bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 text-xs font-extrabold cursor-pointer">تنزيل الجدول (CSV)</button>
+        </div>
       `;
       showToast('تم إنشاء جدول التشخيص.');
     }
@@ -1991,6 +2456,21 @@
 
       const progressPct = Math.round((answered / 40) * 100);
       const scorePct = Math.round((score / 40) * 100);
+      const wrongIds = [];
+      TRUE_FALSE_20.concat(MULTIPLE_CHOICE_20).forEach(item => {
+        if (Object.prototype.hasOwnProperty.call(state.answers, item.id) && state.answers[item.id] !== item.ans) wrongIds.push(item.id);
+      });
+      let bestScore = Store.get('quizBest', null);
+      if (answered === 40 && (bestScore === null || score > bestScore)) { bestScore = score; Store.set('quizBest', score); }
+      const levelText = scorePct >= 90 ? 'ممتاز' : scorePct >= 75 ? 'جيد جداً' : scorePct >= 60 ? 'جيد' : 'يحتاج مراجعة';
+      const resultBlock = answered === 40 ? `
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 space-y-1.5">
+            <div class="text-base font-black text-emerald-900">النتيجة النهائية: ${score} من 40 (${scorePct}%) — ${levelText}</div>
+            <div class="text-xs sm:text-sm font-bold text-emerald-800">
+              ${wrongIds.length ? 'أسئلة تحتاج مراجعة (رقم السؤال): ' + wrongIds.join('، ') : 'أجبت عن كل الأسئلة إجابة صحيحة.'}
+            </div>
+          </div>` : '';
+      const bestText = bestScore !== null ? ` — أفضل نتيجة: ${bestScore} من 40` : '';
 
       const tfCards = TRUE_FALSE_20.map(item => {
         const picked = Object.prototype.hasOwnProperty.call(state.answers, item.id);
@@ -2102,7 +2582,7 @@
                 <div>
                   <h3 class="text-lg sm:text-xl font-black text-slate-900">الاختبار التقييمي الرسومي (40 سؤالاً)</h3>
                   <div class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">
-                    المُجاب عنها: ${answered} من 40 (${progressPct}%) — النسبة الحالية: ${scorePct}%
+                    المُجاب عنها: ${answered} من 40 (${progressPct}%) — النسبة الحالية: ${scorePct}%${bestText}
                   </div>
                 </div>
               </div>
@@ -2121,6 +2601,7 @@
             </div>
           </div>
 
+          ${resultBlock}
           <div class="rounded-2xl bg-brand-900 text-white px-5 py-3 flex items-center justify-between">
             <span class="text-sm sm:text-base font-black">أولاً: صح وخطأ (1 – 20)</span>
             <span class="rounded-full bg-white/15 px-3 py-0.5 text-xs font-extrabold">20 سؤالاً</span>
@@ -2138,11 +2619,15 @@
 
     function recordQuizChoice(qId, value) {
       state.answers[qId] = value;
+      Store.set('quizAnswers', state.answers);
+      scheduleQuizSync();
       renderCurrentModuleView();
     }
 
     function resetQuizAnswers() {
       state.answers = {};
+      Store.remove('quizAnswers');
+      scheduleQuizSync();
       renderCurrentModuleView();
       showToast('تمت إعادة ضبط الاختبار.');
     }
@@ -2243,7 +2728,7 @@
               <input
                 id="twoWordsField"
                 type="text"
-                value="${state.starterWords}"
+                value="${escapeHtml(state.starterWords)}"
                 placeholder="اكتب كلمتين مثلاً: الطاقة المتجددة"
                 class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15"
               />
@@ -2274,15 +2759,16 @@
     function generateTwoWordStarter() {
       const field = document.getElementById('twoWordsField');
       if (!field) return;
-      const cleaned = field.value.trim() || 'عرض منظم';
+      const cleaned = field.value.trim().slice(0, 60) || 'عرض منظم';
       state.starterWords = cleaned;
+      const safe = escapeHtml(cleaned);
 
       state.starterOutline = {
-        heading: `عرض تقديمي حول: ${cleaned}`,
+        heading: `عرض تقديمي حول: ${safe}`,
         items: [
-          `1. المدخل: لماذا يهم «${cleaned}» وما الهدف الأساسي؟`,
-          `2. المحاور الرئيسة: نقاط واضحة ومنظمة حول «${cleaned}».`,
-          `3. التطبيق العملي: مثال يوضح «${cleaned}» خطوة بخطوة.`,
+          `1. المدخل: لماذا يهم «${safe}» وما الهدف الأساسي؟`,
+          `2. المحاور الرئيسة: نقاط واضحة ومنظمة حول «${safe}».`,
+          `3. التطبيق العملي: مثال يوضح «${safe}» خطوة بخطوة.`,
           `4. الخلاصة: مراجعة مركزة لأهم نقطة قبل التقديم.`
         ]
       };
@@ -2296,6 +2782,19 @@
      * ===================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
       initInteractiveCanvas();
+      try {
+        const last = localStorage.getItem('apqr:lastEmail');
+        const el = document.getElementById('entryEmail');
+        if (last && el && !el.value) el.value = last;
+      } catch (e) {}
+      if (sb) {
+        sb.auth.getSession().then(({ data }) => {
+          if (data && data.session && !state.userName) enterWorkspace(data.session.user);
+        }).catch(() => {});
+        sb.auth.onAuthStateChange((event) => {
+          if (event === 'SIGNED_OUT' && state.userName) returnToLoginScreen();
+        });
+      }
     });
   </script>
 </body>
