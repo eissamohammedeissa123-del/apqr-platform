@@ -1,61 +1,35 @@
 import { html } from "../dom.js";
-import { S } from "../store.js";
-import * as api from "../api.js";
 import { extractFile } from "../extract.js";
 import { LIMITS } from "../config.js";
-import { setDraft, runAI, ensureSaved } from "./review.js";
+import { setDraft } from "./review.js";
 import { toast } from "../ui.js";
-import { PACE } from "../data/content.js";
 
+import { STEPS } from "./path.js";
 export function homeView() {
-  const tool = (href, ic, t, d) => html`<a class="card flat" href="${href}" style="text-decoration:none;color:inherit;display:block"><div style="font-size:1.6rem">${ic}</div><div class="h3">${t}</div><div class="muted sm">${d}</div></a>`;
-  return html`<section class="stack">
-    <div class="hero"><span class="badge info">لطلاب الجامعة والدراسات العليا</span>
-      <h1 class="h1" style="margin-top:8px">ارفع أو الصق شرائحك ← راجعها ونظّفها</h1>
-      <p class="muted">كثير من العروض تحمل «بصمة الذكاء الاصطناعي»: عبارات إنشائية، جمل لا تُقال شفهياً، وأرقام بلا مصدر. هنا تكشفها وتصلحها قبل أن تقف أمام اللجنة.</p></div>
-    <div class="card stack">
-      <label class="lbl" for="deck-name">اسم العرض</label>
-      <input class="input" id="deck-name" maxlength="120" placeholder="مثال: عرض مقرر الأحياء الدقيقة">
-      <label class="lbl" for="deck-text">الصق نص الشرائح (افصل بين الشرائح بسطر فارغ أو ---)</label>
-      <textarea class="ta" id="deck-text" maxlength="${LIMITS.textChars}" placeholder="شريحة 1&#10;العنوان…&#10;&#10;شريحة 2&#10;…"></textarea>
-      <div class="row"><button class="btn primary" data-action="h-analyze">🔍 حلّل النص الآن</button>
-        <span class="muted sm">أو</span>
-        <label class="btn teal" for="deck-file">📎 ارفع ملفاً (PPTX / DOCX / PDF / TXT)</label>
-        <input id="deck-file" type="file" accept=".pptx,.docx,.pdf,.txt,.md" hidden data-change="h-file"></div>
-      <div class="note">${S.user ? "ملفاتك تُحفظ في حسابك وتُراجَع بالذكاء الاصطناعي تلقائياً." : html`التحليل المحلي يعمل الآن بدون حساب. <a href="#/auth/signup">أنشئ حساباً</a> لحفظ العرض وتشغيل المراجعة الذكية.`}</div>
-    </div>
-    <h2 class="h2">ماذا سأفحص في عرضك؟</h2>
-    <div class="grid g3">
-      <div class="card flat"><div class="h3">🧪 كاشف الحشو</div><p class="muted sm">عبارات جاهزة، جمل أطول من 22 كلمة، وتكرار غير مفيد، مع درجة للعرض.</p></div>
-      <div class="card flat"><div class="h3">✍️ التبسيط لكل شريحة</div><p class="muted sm">اختصار للنصف، صياغة شفهية، وقفل المصطلحات العلمية مع ذكر سبب كل تعديل.</p></div>
-      <div class="card flat"><div class="h3">🧾 حارس الأرقام والمصادر</div><p class="muted sm">يوسم الادعاءات بـ ${"[يحتاج مصدر]"} ولا يخترع مراجع أبداً.</p></div>
-      <div class="card flat"><div class="h3">🧼 نظافة الشريحة</div><p class="muted sm">كثافة النص، التباين، حجم الخط، اتجاه الأسهم، واقتراح تخطيط بديل.</p></div>
-      <div class="card flat"><div class="h3">🎓 وضع المناقشة</div><p class="muted sm">أسئلة تحكيم متوقعة من محتوى شرائحك مع تلميح للإجابة.</p></div>
-      <div class="card flat"><div class="h3">📤 تقرير جاهز</div><p class="muted sm">صدّر ملاحظاتك CSV أو TXT وانسخ النص النظيف.</p></div>
-    </div>
-    <h2 class="h2">أدوات مساندة</h2>
-    <div class="grid g3">
-      ${tool("#/scenarios", "🎯", "سيناريو الجمهور", "هيكل وإرشادات حسب نوع الجمهور")}
-      ${tool("#/theories", "📚", "نظريات العرض", "15 نظرية وكيف تطبقها على شرائحك")}
-      ${tool("#/errors", "⚠️", "أخطاء شائعة", "قبل/بعد لأكثر الأخطاء تكراراً")}
-      ${tool("#/idea", "💡", "محرر الفكرة", "ابنِ شريحة تفاعلية وأرسلها للمراجعة")}
-      ${tool("#/checklist", "✅", "قائمة الجاهزية", "15 بنداً قبل يوم العرض")}
-      ${tool("#/quiz", "📝", "اختبر نفسك", "40 سؤالاً نصياً (صح/خطأ + اختيار)")}
-    </div></section>`;
+  return html`<section class="stack dashboard">
+    <div class="hero path-hero"><div><span class="eyebrow">لطلاب الجامعة والدراسات العليا</span>
+      <h1 class="h1">صمّم عرضًا أكاديميًا واضحًا وراجع جودته</h1>
+      <p class="muted">مسار تدريبي قصير يساعدك على اكتشاف الأخطاء وتصحيحها ثم مراجعة عرضك قبل تقديمه.</p>
+      <div class="row"><a class="btn primary" href="#/scenarios">ابدأ التعلم</a><a class="btn secondary" href="#/start">راجع عرضك مباشرة</a></div></div>
+      <div class="hero-preview" aria-hidden="true"><div class="preview-top">مراجعة العرض</div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-status"><span>✓</span> وضوح الفكرة</div><div class="preview-status"><span>✓</span> المصطلحات</div><div class="preview-status"><span>!</span> تحقق من المصادر</div></div></div>
+    <h2 class="h2">مسار التعلم</h2>
+    <div class="step-grid">${STEPS.map(([route,title,desc],i)=>html`<a class="step-card" href="#/${route}"><span class="step-num">${i+1}</span><h3>${title}</h3><p>${desc}</p><span class="step-link">انتقل إلى الخطوة ←</span></a>`)}</div>
+    <div class="card flat row between"><div><h2 class="h3">مكتبة عروضي</h2><p class="muted sm">استرجع العروض المحفوظة في حسابك.</p></div><a class="btn" href="#/library">فتح المكتبة</a></div>
+    </section>`;
 }
-
+export function startView(){
+  return html`<section class="stack learning"><div class="section-head"><span class="eyebrow">الخطوة 4 من 5</span><h1 class="h1">راجع عرضك</h1><p class="muted">ابدأ بفحص النص محليًا دون إرسال الملف، ثم اختر الحفظ أو المراجعة الذكية عند الحاجة.</p></div>
+    <div class="card stack">
+      <label class="lbl" for="deck-name">اسم العرض</label><input class="input" id="deck-name" maxlength="120" placeholder="مثال: عرض مقرر علم النفس">
+      <label class="lbl" for="deck-text">نص الشرائح (افصل بين الشرائح بسطر فارغ)</label><textarea class="ta" id="deck-text" maxlength="${LIMITS.textChars}" placeholder="عنوان الشريحة ومحتواها…"></textarea>
+      <div class="row"><button class="btn primary" data-action="h-analyze">حلّل النص محليًا</button><label class="btn teal" for="deck-file">اختر ملفًا PPTX / DOCX / PDF / TXT</label><input id="deck-file" type="file" accept=".pptx,.docx,.pdf,.txt,.md" class="visually-hidden" data-change="h-file"></div>
+      <p class="note">التحليل مؤشرات استرشادية، ولا يتحقق من الدقة العلمية أو صحة المراجع أو كل عناصر التصميم البصري. ملفات PDF المصوّرة دون نص غير مدعومة. عند اختيار الحفظ تُرفع البيانات إلى حسابك، وعند تشغيل الذكاء الاصطناعي يُرسل النص إلى خدمة التقييم.</p>
+    </div><div class="card row between"><div><h2 class="h3">قائمة مراجعة العرض</h2><p class="muted sm">افحص المحتوى واللغة والإخراج بنفسك قبل التسليم.</p></div><a class="btn" href="#/checklist">افتح القائمة</a></div>
+    <div class="path-footer"><a class="btn" href="#/practice">السابق</a><a class="btn primary" href="#/quiz">التالي: قيّم نفسك</a></div></section>`;
+}
 async function openDeck({ name, text, meta, source, file }) {
-  setDraft({ name, text, meta, source });
-  if (!S.user) { location.hash = "#/review/local"; return; }
-  try {
-    const projects = S.projects.length ? S.projects : (S.projects = await api.listProjects());
-    let pid = projects[0]?.id;
-    if (!pid) { pid = (await api.createProject("عروضي")).id; S.projects = await api.listProjects(); }
-    const id = await api.addFile({ projectId: pid, name, text, source, mime: file?.type || "text/plain", size: file?.size, blob: file, meta });
-    setDraft({ id, name, text, meta, source });
-    location.hash = "#/review/" + id;
-    runAI();
-  } catch (e) { toast("حُفظ محلياً فقط: " + e.message, "err"); location.hash = "#/review/local"; }
+  setDraft({ name, text, meta, source, blob: file || null });
+  location.hash = "#/review/local";
 }
 
 export const homeActions = {
@@ -77,4 +51,4 @@ export const homeActions = {
     } catch (e) { toast(e.message, "err"); }
   },
 };
-export { PACE, ensureSaved };
+

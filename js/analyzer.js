@@ -10,7 +10,7 @@ export function splitSlides(text) {
   if (/\[\[slide\s+\d+\]\]/i.test(t)) {
     const parts = t.split(/\[\[slide\s+\d+\]\]/i).map((s) => s.trim());
     if (parts[0] === "") parts.shift();
-    return parts.filter((s, i) => s || i < parts.length).map((s, i) => ({ n: i + 1, text: s }));
+    return parts.map((s, i) => ({ n: i + 1, text: s }));
   }
   let parts = t.split(/\n\s*-{3,}\s*\n/);
   if (parts.length < 2) parts = t.split(/\n{2,}/);

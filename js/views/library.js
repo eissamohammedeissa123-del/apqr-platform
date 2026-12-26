@@ -15,7 +15,7 @@ export async function libraryView() {
     <button class="btn sm ghost" data-action="l-del-file" data-id="${f.id}" aria-label="حذف">🗑️</button></span></li>`;
   return html`<section class="stack"><div class="row between"><h1 class="h1" style="font-size:1.5rem">مكتبتي</h1>
     <button class="btn primary" data-action="l-new-project">+ مشروع جديد</button></div>
-    ${!projects.length && !files.length ? html`<div class="card center stack"><p class="muted">لا توجد عروض بعد.</p><a class="btn primary" href="#/home">حلّل أول عرض</a></div>` : ""}
+    ${!projects.length && !files.length ? html`<div class="card center stack"><p class="muted">لا توجد عروض بعد.</p><a class="btn primary" href="#/start">حلّل أول عرض</a></div>` : ""}
     ${projects.map((p) => html`<div class="card"><div class="row between"><h2 class="h3">${p.title}</h2><span class="row">
       <button class="btn sm ghost" data-action="l-rename-project" data-id="${p.id}" data-name="${p.title}">إعادة تسمية</button>
       <button class="btn sm ghost" data-action="l-del-project" data-id="${p.id}">حذف المشروع</button></span></div>

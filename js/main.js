@@ -1,10 +1,10 @@
 import { html, toStr } from "./dom.js";
 import { S } from "./store.js";
 import * as api from "./api.js";
-import { startBackground } from "./bg-canvas.js";
+import { practiceView, pathActions } from "./views/path.js";
 import { authView, submitAuth, loadUser, recoveryFlow, applyTheme } from "./auth.js";
-import { homeView, homeActions } from "./views/home.js";
-import { reviewView, reviewActions, loadSaved, bindRerender } from "./views/review.js";
+import { homeView, startView, homeActions } from "./views/home.js";
+import { reviewView, reviewActions, loadSaved, bindRerender, clearDraft } from "./views/review.js";
 import { libraryView, libraryActions } from "./views/library.js";
 import { scenariosView, theoriesView, errorsView, learnActions } from "./views/learn.js";
 import { quizView, quizActions } from "./views/quiz.js";
@@ -13,13 +13,13 @@ import { checklistView, checklistActions } from "./views/checklist.js";
 import { settingsView, settingsActions } from "./views/settings.js";
 import { spinner, toast } from "./ui.js";
 
-const ACTIONS = { ...homeActions, ...reviewActions, ...libraryActions, ...learnActions, ...quizActions, ...ideaActions, ...checklistActions, ...settingsActions };
+const ACTIONS = { ...homeActions, ...pathActions, ...reviewActions, ...libraryActions, ...learnActions, ...quizActions, ...ideaActions, ...checklistActions, ...settingsActions };
 const view = document.getElementById("view"), nav = document.getElementById("nav");
 
-const TABS = [["home", "الرئيسية"], ["library", "مكتبتي"], ["scenarios", "الجمهور"], ["theories", "النظريات"], ["errors", "الأخطاء"], ["idea", "الفكرة"], ["checklist", "الجاهزية"], ["quiz", "اختبار"]];
+const TABS = [["home","الرئيسية"],["scenarios","الأساسيات"],["errors","الأخطاء"],["practice","التدريب"],["start","راجع عرضك"],["quiz","التقويم"]];
 function renderNav(route) {
   mountHtml(nav, html`<a class="brand" href="#/home"><span class="logo" aria-hidden="true">AP</span><span>APQR</span></a>
-    <nav class="tabs" aria-label="الأقسام">${TABS.map(([k, v]) => html`<a class="tab ${route === k || (k === "home" && route === "review") ? "on" : ""}" href="#/${k}">${v}</a>`)}</nav>
+    <nav class="tabs" aria-label="الأقسام">${TABS.map(([k, v]) => html`<a class="tab ${route === k || (k === "start" && ["review","checklist"].includes(route)) || (k === "scenarios" && ["theories","idea"].includes(route)) ? "on" : ""}" href="#/${k}">${v}</a>`)}</nav>
     <div class="row" style="flex-shrink:0">${S.user ? html`<a class="btn sm" href="#/settings">${S.profile?.display_name || "حسابي"}</a>` : html`<a class="btn sm primary" href="#/auth/login">دخول</a>`}</div>`);
 }
 const mountHtml = (el, h) => { el.innerHTML = toStr(h); };
@@ -35,13 +35,15 @@ async function render(soft = false) {
   try {
     switch (route) {
       case "home": out = homeView(); break;
+      case "start": out = startView(); break;
+      case "practice": out = practiceView(); break;
       case "auth": out = authView(arg || "login"); break;
       case "review": if (arg && arg !== "local") await loadSaved(arg); out = reviewView(); break;
       case "library": out = await libraryView(); break;
       case "scenarios": out = scenariosView(); break;
       case "theories": out = theoriesView(); break;
       case "errors": out = errorsView(); break;
-      case "quiz": out = await quizView(); break;
+      case "quiz": out = await quizView(arg); break;
       case "idea": out = ideaView(); break;
       case "checklist": out = await checklistView(); break;
       case "settings": out = settingsView(); break;
@@ -76,11 +78,13 @@ document.addEventListener("submit", (e) => {
 });
 document.addEventListener("dragover", (e) => { if (e.target.closest?.(".drop")) e.preventDefault(); });
 
-startBackground(document.getElementById("bg"));
-api.sb.auth.onAuthStateChange(async (ev, session) => {
+// خلفية ثابتة لتقليل التشتيت.
+api.sb.auth.onAuthStateChange((ev, session) => { setTimeout(async () => {
+  const previous=S.user?.id;
+  if(previous && previous!==session?.user?.id){S.projects=[];S.files=[];clearDraft();}
   await loadUser(session);
   if (ev === "PASSWORD_RECOVERY") recoveryFlow();
-  if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "INITIAL_SESSION") { if (ev === "SIGNED_OUT") { S.projects = []; S.files = []; } render(); }
-});
+  if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "INITIAL_SESSION") { if (ev === "SIGNED_OUT") { S.projects = []; S.files = []; clearDraft(); } render(); }
+},0); });
 if (!location.hash) location.hash = "#/home"; else render();
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if ((S.profile?.theme || localStorage.getItem("apqr-theme")) === "system") applyTheme("system"); });

@@ -1,9 +1,10 @@
 import { SUPABASE_URL, SUPABASE_KEY, BUCKET } from "./config.js";
 
-export const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+export const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-});
+}) ?? { auth:{ onAuthStateChange(cb){queueMicrotask(()=>cb("INITIAL_SESSION",null));} } };
 
+export const cloudAvailable = !!window.supabase;
 const unwrap = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
 // ---------- المصادقة ----------

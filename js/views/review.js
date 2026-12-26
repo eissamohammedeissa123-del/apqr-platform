@@ -9,19 +9,23 @@ export const R = { id: null, name: "", source: "paste", slides: [], original: []
 let rerender = () => {};
 export const bindRerender = (fn) => { rerender = fn; };
 
-export function setDraft({ id = null, name, text, meta = [], source = "paste", review = null, original = null }) {
+export function setDraft({ id = null, name, text, meta = [], source = "paste", review = null, original = null, blob = null }) {
   const s = A.splitSlides(text).map((x) => x.text);
-  Object.assign(R, { id, name, source, slides: s, original: original ? A.splitSlides(original).map((x) => x.text) : [...s], meta, locked: new Set(), pending: {}, busy: {}, ai: review?.engine ? review : null, aiState: review?.engine ? "done" : "idle", defense: review?.defense ?? null, defState: review?.defense ? "done" : "idle", tab: "slides", dirty: false, loaded: true });
+  Object.assign(R, { id, name, source, blob, slides: s, original: original ? A.splitSlides(original).map((x) => x.text) : [...s], meta, locked: new Set(), pending: {}, busy: {}, ai: review?.engine ? review : null, aiState: review?.engine ? "done" : "idle", defense: review?.defense ?? null, defState: review?.defense ? "done" : "idle", tab: "slides", dirty: false, loaded: true });
   R.locked = new Set(A.detectTerms(text).slice(0, 8));
 }
+export function clearDraft(){ Object.assign(R,{id:null, name:"", slides:[], original:[], meta:[], blob:null, loaded:false, ai:null, defense:null, pending:{}, busy:{}, dirty:false}); }
 const textNow = () => R.slides.map((t, i) => `[[slide ${i + 1}]]\n${t}`).join("\n\n");
 const analysis = () => A.analyze(textNow(), R.meta);
 
 export async function loadSaved(id) {
   if (R.loaded && R.id === id) return;
+  if (!S.user) { clearDraft(); return; }
+  const owner=S.user.id;
   const f = await api.getFile(id);
+  if(S.user?.id!==owner || location.hash!== "#/review/"+id) return;
   setDraft({ id: f.id, name: f.file_name, text: f.extracted_text || "", meta: f.deck_meta || [], source: f.source, review: f.review, original: f.original_text });
-  if (f.review_status === "pending" && f.extracted_text) setTimeout(() => runAI(), 50);
+
 }
 
 const levelCls = { bad: "bad", warn: "warn" };
@@ -42,7 +46,7 @@ function slideCard(s, i, a) {
         ${lg.length ? html`<span class="badge warn">جمل طويلة ${lg.length}</span>` : ""}
         ${cl.length ? html`<span class="badge info">ادعاءات ${cl.length}</span>` : ""}
         ${h.items.map((x) => html`<span class="badge ${levelCls[x.level]}">${{ density: "ازدحام", bullets: "نقاط كثيرة", arrow: "اتجاه سهم", contrast: "تباين", font: "خط صغير" }[x.code]}</span>`)}
-        ${!slop.length && !lg.length && !cl.length && !h.items.length ? html`<span class="badge ok">نظيفة</span>` : ""}
+        ${!slop.length && !lg.length && !cl.length && !h.items.length ? html`<span class="badge ok">لا ملاحظات آلية</span>` : ""}
       </div></div>
     <textarea class="ta" style="min-height:110px;margin-top:8px" data-change="r-edit" data-i="${i}" aria-label="نص الشريحة ${n}">${s}</textarea>
     <div class="row" style="margin-top:8px">
@@ -71,7 +75,7 @@ function scoreBox(a) {
   const L = { slop: "الحشو والجمل", density: "الكثافة", evidence: "الأدلة", repetition: "التكرار", hygiene: "التصميم" };
   return html`<div class="card"><div class="row" style="gap:18px">
     <div class="ring" style="--v:${sc.total};--c:${col}"><b>${sc.total}</b></div>
-    <div class="grow" style="min-width:200px"><div class="h3">درجة العرض: ${sc.label}</div>
+    <div class="grow" style="min-width:200px"><div class="h3">مؤشر استرشادي: ${sc.label}</div>
       ${Object.entries(sc.parts).map(([k, v]) => html`<div class="row xs" style="margin:3px 0"><span style="width:84px">${L[k]}</span><div class="bar grow"><i style="width:${v}%"></i></div><b style="width:28px">${v}</b></div>`)}</div></div></div>`;
 }
 
@@ -103,7 +107,7 @@ function defenseTab(a) {
 }
 
 export function reviewView() {
-  if (!R.loaded) return html`<div class="card center stack"><p class="muted">لا يوجد عرض مفتوح.</p><a class="btn primary" href="#/home">ابدأ من الرئيسية</a></div>`;
+  if (!R.loaded) return html`<div class="card center stack"><p class="muted">لا يوجد عرض مفتوح.</p><a class="btn primary" href="#/start">ابدأ مراجعة عرض</a></div>`;
   const a = analysis();
   const T = (id, label) => html`<button class="tab ${R.tab === id ? "on" : ""}" data-action="r-tab" data-t="${id}">${label}</button>`;
   return html`<section class="stack">
@@ -111,12 +115,14 @@ export function reviewView() {
       <div class="row"><button class="btn teal" data-action="r-save">💾 ${S.user ? "حفظ" : "حفظ (يتطلب حساباً)"}</button>
       <button class="btn" data-action="r-export" data-f="csv">CSV</button><button class="btn" data-action="r-export" data-f="txt">تقرير TXT</button><button class="btn" data-action="r-copy">نسخ النص النظيف</button>
       <button class="btn ghost" data-action="r-restore">↩︎ استرجاع الأصل</button></div></div>
+    <div class="note">التحليل المحلي يفحص مؤشرات نصية وبعض خصائص الملف المتاحة؛ لا يؤكد صحة المراجع أو المعلومات أو التصميم النهائي. المراجعة الذكية تُشغَّل بطلبك، وقد ترسل النص إلى مزود الخدمة.</div>
     ${scoreBox(a)}
     <div class="row">${T("slides", "الشرائح")}${T("ai", "تقرير الذكاء الاصطناعي")}${T("defense", "وضع المناقشة")}${T("terms", "المصطلحات المحمية")}</div>
     ${R.tab === "slides" ? html`<div class="row"><button class="btn sm" data-action="r-clean-all">🧹 احذف الحشو من كل الشرائح</button><button class="btn sm" data-action="r-tag-all">🏷️ وسم كل الادعاءات</button></div>
       <div class="stack">${R.slides.map((s, i) => slideCard(s, i, a))}</div>` : ""}
     ${R.tab === "ai" ? aiTab(a) : ""}
     ${R.tab === "defense" ? defenseTab(a) : ""}
+    <div class="path-footer"><a class="btn" href="#/start">مراجعة عرض آخر</a><a class="btn" href="#/checklist">قائمة المراجعة</a><a class="btn primary" href="#/quiz">التالي: قيّم نفسك</a></div>
     ${R.tab === "terms" ? html`<div class="card stack"><p class="muted sm">المصطلحات المقفلة تُرسَل مع كل طلب تبسيط، وأرفض أي نتيجة تحذفها. اختر ما تريد حمايته أو أضف مصطلحاً.</p>
       <div class="chips">${[...new Set([...a.terms, ...R.locked])].map((t) => html`<button class="chip ${R.locked.has(t) ? "on" : ""}" data-action="r-term" data-t="${t}">${R.locked.has(t) ? "🔒 " : ""}${t}</button>`)}</div>
       <div class="row"><input class="input grow" id="newterm" maxlength="60" placeholder="مصطلح علمي، مثل: الميتوكوندريا"><button class="btn" data-action="r-term-add">إضافة</button></div></div>` : ""}
@@ -129,28 +135,31 @@ const needLogin = () => { if (!S.user) { toast("سجّل الدخول لاستخ
 export async function ensureSaved() {
   if (R.id) return R.id;
   if (needLogin()) return null;
+  if (!(await confirmBox({title:"حفظ العرض في حسابك؟",body:"سيُرفع النص والملف الأصلي عند توفره إلى التخزين الخاص بحسابك. لا ترفع عروض الآخرين دون إذن.",ok:"حفظ"}))) return null;
   const projects = S.projects.length ? S.projects : (S.projects = await api.listProjects());
   let pid = projects[0]?.id;
   if (!pid) { pid = (await api.createProject("عروضي")).id; S.projects = await api.listProjects(); }
-  R.id = await api.addFile({ projectId: pid, name: R.name, text: R.original.map((t, i) => `[[slide ${i + 1}]]\n${t}`).join("\n\n"), source: "paste", mime: "text/plain", meta: R.meta });
+  R.id = await api.addFile({ projectId: pid, name: R.name, text: R.original.map((t, i) => `[[slide ${i + 1}]]\n${t}`).join("\n\n"), source: R.blob ? "upload" : "paste", mime: R.blob?.type || "text/plain", size: R.blob?.size, blob: R.blob, meta: R.meta });
   if (R.dirty) await api.updateFileText(R.id, textNow());
   R.dirty = false; history.replaceState(null, "", "#/review/" + R.id);
   return R.id;
 }
 
 export async function runAI() {
-  if (!S.user) return;
+  if (!S.user || R.aiState === "run") return;
+  if (!(await confirmBox({title:"تشغيل المراجعة الذكية؟",body:"سيُرسل نص العرض إلى خدمة التقييم بالذكاء الاصطناعي. راجع النتائج ومصادرها قبل الاعتماد.",ok:"تشغيل"}))) return;
+  const owner=S.user.id, original=R.original;
   R.aiState = "run"; rerender();
   try {
     const id = await ensureSaved(); if (!id) { R.aiState = "idle"; return rerender(); }
     if (R.dirty) { await api.updateFileText(id, textNow()); R.dirty = false; }
-    const r = await api.aiReview(id); R.ai = r.review; R.aiState = "done";
-  } catch (e) { R.aiState = "fail"; toast(api.AI_ERRORS[e.code] || "تعذّرت المراجعة", "err"); }
+    const r = await api.aiReview(id); if(S.user?.id!==owner || R.original!==original) return; R.ai = r.review; R.aiState = "done";
+  } catch (e) { if(S.user?.id!==owner || R.original!==original) return; R.aiState = "fail"; toast(api.AI_ERRORS[e.code] || "تعذّرت المراجعة", "err"); }
   rerender();
 }
 
 const actions = {
-  "r-tab": (el) => { R.tab = el.dataset.t; rerender(); if (R.tab === "ai" && !R.ai && R.aiState === "idle" && S.user) runAI(); },
+  "r-tab": (el) => { R.tab = el.dataset.t; rerender();  },
   "r-edit": (el) => { R.slides[+el.dataset.i] = el.value; R.dirty = true; rerender(); },
   "r-clean": (el) => { const i = +el.dataset.i, r = A.stripSlopLocal(R.slides[i]); if (!r.removed.length) return toast("لا حشو للحذف"); R.slides[i] = r.text; R.dirty = true; toast("حذفتُ: " + r.removed.join("، "), "ok"); rerender(); },
   "r-clean-all": () => { let c = 0; R.slides = R.slides.map((t) => { const r = A.stripSlopLocal(t); c += r.removed.length; return r.text; }); R.dirty = c > 0 || R.dirty; toast(c ? `حذفتُ ${c} عبارة حشو` : "لا حشو للحذف", c ? "ok" : "info"); rerender(); },
@@ -160,6 +169,7 @@ const actions = {
     if (needLogin()) return;
     const i = +el.dataset.i, act = el.dataset.act, text = R.slides[i].trim();
     if (!text) return toast("الشريحة فارغة", "err");
+    if (!(await confirmBox({title:"إرسال نص الشريحة؟",body:"سيُرسل النص والمصطلحات المحمية إلى خدمة الذكاء الاصطناعي.",ok:"متابعة"}))) return;
     R.busy[i] = true; rerender();
     try { const r = await api.aiHumanize(text, act, [...R.locked].filter((t) => text.includes(t))); R.pending[i] = { text: r.text, reason: r.reason }; }
     catch (e) { toast(api.AI_ERRORS[e.code] || "تعذّر التعديل", "err"); }
@@ -168,11 +178,11 @@ const actions = {
   "r-apply": (el) => { const i = +el.dataset.i; R.slides[i] = R.pending[i].text; delete R.pending[i]; R.dirty = true; toast("تم اعتماد التعديل", "ok"); rerender(); },
   "r-discard": (el) => { delete R.pending[+el.dataset.i]; rerender(); },
   "r-restore": async () => { if (!(await confirmBox({ title: "استرجاع النص الأصلي؟", body: "ستضيع كل تعديلاتك الحالية.", ok: "استرجاع", danger: true }))) return; R.slides = [...R.original]; R.pending = {}; R.dirty = true; rerender(); },
-  "r-save": async () => { if (needLogin()) return; try { const id = await ensureSaved(); await api.updateFileText(id, textNow()); R.dirty = false; toast("تم الحفظ", "ok"); } catch (e) { toast(e.message, "err"); } rerender(); },
+  "r-save": async () => { if (needLogin()) return; try { const id = await ensureSaved(); if (!id) return; await api.updateFileText(id, textNow()); R.dirty = false; toast("تم الحفظ", "ok"); } catch (e) { toast(e.message, "err"); } rerender(); },
   "r-ai": () => { if (needLogin()) return; runAI(); },
   "r-defense": async () => {
-    if (needLogin()) return; R.defState = "run"; rerender();
-    try { const id = await ensureSaved(); if (R.dirty) { await api.updateFileText(id, textNow()); R.dirty = false; } R.defense = (await api.aiDefense(id)).defense; R.defState = "done"; }
+    if (needLogin()) return; if (!(await confirmBox({title:"إرسال نص العرض؟",body:"سيُرسَل النص إلى خدمة الذكاء الاصطناعي لتوليد أسئلة مقترحة.",ok:"متابعة"}))) return; R.defState = "run"; rerender();
+    try { const id = await ensureSaved(); if (!id) {R.defState="idle"; rerender(); return;} if (R.dirty) { await api.updateFileText(id, textNow()); R.dirty = false; } R.defense = (await api.aiDefense(id)).defense; R.defState = "done"; }
     catch (e) { R.defState = "idle"; toast(api.AI_ERRORS[e.code] || "تعذّر توليد الأسئلة", "err"); }
     rerender();
   },
@@ -183,7 +193,7 @@ const actions = {
   "r-export": (el) => {
     const a = analysis();
     if (el.dataset.f === "txt") return download(R.name + "-تقرير.txt", A.reportText(R.name, a.slides, a.score, a), "text/plain");
-    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const q = (v) => { let x=String(v ?? ""); if (/^[\s]*[=+@-]/.test(x)) x="'"+x; return `"${x.replace(/"/g, '""')}"`; };
     const rows = [["النوع", "الشريحة", "النص", "ملاحظة"]];
     a.slop.forEach((x) => rows.push(["حشو", x.slide, x.phrase, x.fix]));
     a.long.forEach((x) => rows.push(["جملة طويلة", x.slide, x.sentence, x.words + " كلمة"]));

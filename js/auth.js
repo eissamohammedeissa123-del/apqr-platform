@@ -33,6 +33,7 @@ export function authView(mode = "login") {
 }
 
 export async function submitAuth(form) {
+  if (!api.cloudAvailable) return toast("خدمة الحساب غير متاحة الآن. يمكنك التعلم والمراجعة المحلية دون حساب.", "err");
   const mode = form.dataset.mode, f = new FormData(form);
   const email = String(f.get("email") || "").trim(), password = String(f.get("password") || "");
   if (!/^\S+@\S+\.\S+$/.test(email)) return toast("اكتب بريداً صحيحاً", "err");

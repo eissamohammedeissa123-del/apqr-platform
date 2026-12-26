@@ -1,0 +1,45 @@
+// Node 22+ : node tests/local-smoke.mjs
+// Contrôles de logique et de rendu HTML, sans navigateur ni réseau.
+import assert from "node:assert/strict";
+const local=new Map();
+globalThis.localStorage={getItem:k=>local.get(k)??null,setItem:(k,v)=>local.set(k,v)};
+globalThis.window={}; globalThis.location={hash:"#/home"};
+globalThis.document={getElementById:id=>({value: id==="deck-name"?"عرض تجريبي":"عنوان الشريحة\nمحتوى تجريبي للمراجعة.\n\nفقرة ثانية\nنص آخر لتجربة الفحص."})};
+const {toStr}=await import("../js/dom.js");
+const {homeView,startView,homeActions}=await import("../js/views/home.js");
+const {scenariosView,errorsView}=await import("../js/views/learn.js");
+const {practiceView,pathActions}=await import("../js/views/path.js");
+const {quizView,quizActions}=await import("../js/views/quiz.js");
+const {reviewView,setDraft,clearDraft}=await import("../js/views/review.js");
+const {checklistView,checklistActions}=await import("../js/views/checklist.js");
+const {extractFile}=await import("../js/extract.js");
+const {S}=await import("../js/store.js");
+const mock=(dataset)=>({dataset,dispatchEvent(){},checked:true});
+const count=(s,re)=>(s.match(re)||[]).length;
+assert.equal(count(toStr(homeView()),/class="step-card"/g),5);
+assert.equal(count(toStr(scenariosView()),/data-action="sc-pick"/g),3);
+assert.equal(count(toStr(errorsView()),/class="diff"/g),6);
+for(const [i,j] of [0,1,2,1,0,2].entries())pathActions["p-answer"](mock({i,j}));
+assert.match(toStr(practiceView()),/6 إجابات صحيحة/);
+pathActions["p-reset"](mock({}));assert.match(toStr(practiceView()),/0 من 6/);
+assert.match(toStr(startView()),/حلّل النص محليًا/);
+await homeActions["h-analyze"]();
+assert.equal(location.hash,"#/review/local");
+assert.equal(count(toStr(reviewView()),/class="slide-card"/g),2);
+assert.match(toStr(reviewView()),/مؤشر استرشادي/);
+const txt=await extractFile({name:"demo.txt",text:async()=>"نص تجريبي"});
+assert.equal(txt.text,"نص تجريبي");
+assert.match(toStr(await checklistView()),/0 من 15/);
+checklistActions["c-toggle"](mock({id:"c1"}));assert.match(toStr(await checklistView()),/1 من 15/);
+for(const [i,j] of [0,1,2,1,2,1,0,2,1,0,1,2].entries())quizActions["sq-answer"](mock({i,j}));
+window.scrollTo=()=>{};
+quizActions["sq-submit"](mock({}));
+assert.match(toStr(await quizView()),/11 من 12/);
+quizActions["sq-reset"](mock({}));assert.match(toStr(await quizView()),/0 \/ 12/);
+assert.equal(count(toStr(await quizView("full")),/data-action="q-tf"/g),40);
+// انتقال مستخدم: لا تظهر إجابات الضيف في الحساب.
+S.user={id:"mock"};assert.match(toStr(await quizView()),/0 \/ 12/);assert.match(toStr(await checklistView()),/0 من 15/);S.user=null;
+setDraft({name:"<script>",text:"[[slide 1]]\nمحتوى\n[[slide 2]]",meta:[]});
+assert.equal(count(toStr(reviewView()),/class="slide-card"/g),2);assert.match(toStr(reviewView()),/&lt;script&gt;/);
+clearDraft();assert.match(toStr(reviewView()),/لا يوجد عرض مفتوح/);
+console.log("PASS: five steps, six categories, practice score/reset, two-slide local review, TXT, checklist, 12-question score/reset, full bank, separate guest/account state, escaped text, clear draft");
