@@ -4,17 +4,19 @@ import { LIMITS } from "../config.js";
 import { setDraft } from "./review.js";
 import { toast } from "../ui.js";
 
+import { progress } from "../progress.js";
 import { STEPS } from "./path.js";
 export function homeView() {
+ const p=progress(), n=STEPS.filter(([r])=>p[r]).length;
   return html`<section class="stack dashboard">
     <div class="hero path-hero"><div><span class="eyebrow">لطلاب الجامعة والدراسات العليا</span>
       <h1 class="h1">صمّم عرضًا أكاديميًا واضحًا وراجع جودته</h1>
       <p class="muted">مسار تدريبي قصير يساعدك على اكتشاف الأخطاء وتصحيحها ثم مراجعة عرضك قبل تقديمه.</p>
       <div class="row"><a class="btn primary" href="#/scenarios">ابدأ التعلم</a><a class="btn secondary" href="#/start">راجع عرضك مباشرة</a></div></div>
       <div class="hero-preview" aria-hidden="true"><div class="preview-top">مراجعة العرض</div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-status"><span>✓</span> وضوح الفكرة</div><div class="preview-status"><span>✓</span> المصطلحات</div><div class="preview-status"><span>!</span> تحقق من المصادر</div></div></div>
-    <h2 class="h2">مسار التعلم</h2>
-    <div class="step-grid">${STEPS.map(([route,title,desc],i)=>html`<a class="step-card" href="#/${route}"><span class="step-num">${i+1}</span><h3>${title}</h3><p>${desc}</p><span class="step-link">انتقل إلى الخطوة ←</span></a>`)}</div>
-    <div class="card flat row between"><div><h2 class="h3">مكتبة عروضي</h2><p class="muted sm">استرجع العروض المحفوظة في حسابك.</p></div><a class="btn" href="#/library">فتح المكتبة</a></div>
+    <h2 class="h2">مسار التعلم</h2><div class="card progress-card" aria-live="polite"><b>${n} من 5 خطوات مكتملة</b><div class="bar"><i style="width:${n*20}%"></i></div><small class="muted">التقدم محفوظ في هذا المتصفح؛ لا يدل وحده على إتقان المهارات. تكتمل خطوة المراجعة بإنهاء النشاط الختامي.</small></div>
+    <div class="step-grid">${STEPS.map(([route,title,desc],i)=>html`<a class="step-card" href="#/${route}"><span class="step-num">${i+1}</span><h3>${title}</h3><p>${desc}</p><span class="step-link">${p[route]?"✓ مكتملة":"انتقل إلى الخطوة ←"}</span></a>`)}</div>
+    <div class="row"><a class="btn" href="#/guide">دليل الاستخدام</a><a class="btn" href="#/feedback">قيّم المنصة</a></div><div class="card flat row between"><div><h2 class="h3">مكتبة عروضي</h2><p class="muted sm">استرجع العروض المحفوظة في حسابك.</p></div><a class="btn" href="#/library">فتح المكتبة</a></div>
     </section>`;
 }
 export function startView(){
@@ -25,7 +27,7 @@ export function startView(){
       <div class="row"><button class="btn primary" data-action="h-analyze">حلّل النص محليًا</button><label class="btn teal" for="deck-file">اختر ملفًا PPTX / DOCX / PDF / TXT</label><input id="deck-file" type="file" accept=".pptx,.docx,.pdf,.txt,.md" class="visually-hidden" data-change="h-file"></div>
       <p class="note">التحليل مؤشرات استرشادية، ولا يتحقق من الدقة العلمية أو صحة المراجع أو كل عناصر التصميم البصري. ملفات PDF المصوّرة دون نص غير مدعومة. عند اختيار الحفظ تُرفع البيانات إلى حسابك، وعند تشغيل الذكاء الاصطناعي يُرسل النص إلى خدمة التقييم.</p>
     </div><div class="card row between"><div><h2 class="h3">قائمة مراجعة العرض</h2><p class="muted sm">افحص المحتوى واللغة والإخراج بنفسك قبل التسليم.</p></div><a class="btn" href="#/checklist">افتح القائمة</a></div>
-    <div class="path-footer"><a class="btn" href="#/practice">السابق</a><a class="btn primary" href="#/quiz">التالي: قيّم نفسك</a></div></section>`;
+    <div class="card stack"><h2 class="h3">النشاط الختامي: مراجعة عرض متكامل</h2><p class="muted">إذا لم يكن لديك ملف، أو للتحقق من مهاراتك، راجع أربع شرائح تدريبية واحصل على نتيجة وتفسير. إكماله يسجل تقدم الخطوة الرابعة.</p><a class="btn primary" href="#/activity">ابدأ النشاط</a></div><div class="path-footer"><a class="btn" href="#/practice">السابق</a><a class="btn primary" href="#/quiz">التالي: قيّم نفسك</a></div></section>`;
 }
 async function openDeck({ name, text, meta, source, file }) {
   setDraft({ name, text, meta, source, blob: file || null });

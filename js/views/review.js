@@ -79,6 +79,11 @@ function scoreBox(a) {
       ${Object.entries(sc.parts).map(([k, v]) => html`<div class="row xs" style="margin:3px 0"><span style="width:84px">${L[k]}</span><div class="bar grow"><i style="width:${v}%"></i></div><b style="width:28px">${v}</b></div>`)}</div></div></div>`;
 }
 
+function reportSummary(a){
+ const layout=a.hyg.reduce((n,h)=>n+h.items.length,0);
+ const groups=[["ادعاءات تستدعي التحقق",a.claims.length,"راجع الأرقام والادعاءات مع المصادر قبل اعتمادها."],["التكرار",a.rep.length,"راجع التكرار واحذف غير الوظيفي."],["الحشو والجمل الطويلة",a.slop.length+a.long.length,"اختصر دون حذف المعنى أو المصطلحات."],["كثافة وعناصر إخراج مرصودة",layout,"افحص مواضع الأسهم والتنسيق في العرض الأصلي."]];
+ return html`<div class="card stack"><h2 class="h2">ملخص الملاحظات والإجراءات</h2><div class="report-grid">${groups.map(([label,n,tip])=>html`<div><b>${n}</b><strong>${label}</strong><p class="sm muted">${tip}</p></div>`)}</div><p class="sm muted">الأعداد مؤشرات قد تتداخل؛ لا تُعد حصرًا للأخطاء. راجع الإملاء والمصطلحات والدقة العلمية يدويًا حتى عند عدم رصد ملاحظات.</p><div class="row"><a class="btn" href="#/errors">أمثلة التصحيح</a><a class="btn" href="#/checklist">قائمة المراجعة</a></div></div>`;
+}
 function aiTab(a) {
   if (R.aiState === "run") return html`<div class="card">${spinner("الذكاء الاصطناعي يقرأ عرضك…")}</div>`;
   if (!R.ai) return html`<div class="card center stack"><p class="muted">لم تُشغَّل المراجعة الذكية بعد.</p><button class="btn primary" data-action="r-ai">شغّل المراجعة الذكية</button></div>`;
@@ -116,13 +121,13 @@ export function reviewView() {
       <button class="btn" data-action="r-export" data-f="csv">CSV</button><button class="btn" data-action="r-export" data-f="txt">تقرير TXT</button><button class="btn" data-action="r-copy">نسخ النص النظيف</button>
       <button class="btn ghost" data-action="r-restore">↩︎ استرجاع الأصل</button></div></div>
     <div class="note">التحليل المحلي يفحص مؤشرات نصية وبعض خصائص الملف المتاحة؛ لا يؤكد صحة المراجع أو المعلومات أو التصميم النهائي. المراجعة الذكية تُشغَّل بطلبك، وقد ترسل النص إلى مزود الخدمة.</div>
-    ${scoreBox(a)}
+    ${scoreBox(a)}${reportSummary(a)}
     <div class="row">${T("slides", "الشرائح")}${T("ai", "تقرير الذكاء الاصطناعي")}${T("defense", "وضع المناقشة")}${T("terms", "المصطلحات المحمية")}</div>
     ${R.tab === "slides" ? html`<div class="row"><button class="btn sm" data-action="r-clean-all">🧹 احذف الحشو من كل الشرائح</button><button class="btn sm" data-action="r-tag-all">🏷️ وسم كل الادعاءات</button></div>
       <div class="stack">${R.slides.map((s, i) => slideCard(s, i, a))}</div>` : ""}
     ${R.tab === "ai" ? aiTab(a) : ""}
     ${R.tab === "defense" ? defenseTab(a) : ""}
-    <div class="path-footer"><a class="btn" href="#/start">مراجعة عرض آخر</a><a class="btn" href="#/checklist">قائمة المراجعة</a><a class="btn primary" href="#/quiz">التالي: قيّم نفسك</a></div>
+    <div class="path-footer"><a class="btn" href="#/start">مراجعة عرض آخر</a><a class="btn" href="#/checklist">قائمة المراجعة</a><a class="btn primary" href="#/activity">النشاط الختامي</a></div>
     ${R.tab === "terms" ? html`<div class="card stack"><p class="muted sm">المصطلحات المقفلة تُرسَل مع كل طلب تبسيط، وأرفض أي نتيجة تحذفها. اختر ما تريد حمايته أو أضف مصطلحاً.</p>
       <div class="chips">${[...new Set([...a.terms, ...R.locked])].map((t) => html`<button class="chip ${R.locked.has(t) ? "on" : ""}" data-action="r-term" data-t="${t}">${R.locked.has(t) ? "🔒 " : ""}${t}</button>`)}</div>
       <div class="row"><input class="input grow" id="newterm" maxlength="60" placeholder="مصطلح علمي، مثل: الميتوكوندريا"><button class="btn" data-action="r-term-add">إضافة</button></div></div>` : ""}

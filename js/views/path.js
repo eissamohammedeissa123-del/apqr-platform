@@ -1,13 +1,14 @@
 import { html } from "../dom.js";
+import { setStep } from "../progress.js";
 import { S, ls } from "../store.js";
 export const STEPS = [
   ["scenarios", "تعلّم الأساسيات", "حدد هدف العرض وجمهوره، ونظّم الأفكار والشرائح."],
   ["errors", "تعرّف على الأخطاء", "قارن بين أمثلة قبل التصحيح وبعده في ست فئات."],
   ["practice", "تدرّب على التصحيح", "حل ستة مواقف تطبيقية واقرأ سبب التصحيح."],
-  ["start", "راجع عرضك", "حلّل النص أو الملف، ثم استخدم قائمة المراجعة."],
+  ["start", "راجع عرضك", "راجع عرضك أو أكمل تطبيقًا من أربع شرائح."],
   ["quiz", "قيّم نفسك", "اختبار قصير مع تفسير الإجابات."]
 ];
-export const stepNav = (i) => html`<div class="path-footer"><a class="btn" href="${i===0?'#/home':'#/'+STEPS[i-1][0]}">السابق</a><a class="btn primary" href="${i===4?'#/home':'#/'+STEPS[i+1][0]}">${i===4?'الرئيسية':'التالي: '+STEPS[i+1][1]}</a></div>`;
+export const stepNav = (i) => html`<div class="path-footer"><a class="btn" href="${i===0?'#/home':'#/'+STEPS[i-1][0]}">السابق</a><a class="btn primary" ${i<2?html`data-action="step-read" data-step="${STEPS[i][0]}"`:""} href="${i===4?'#/home':'#/'+STEPS[i+1][0]}">${i===4?'الرئيسية':(i<2?'أنهيت القراءة — ':'التالي: ')+STEPS[i+1][1]}</a></div>`;
 export const CASES = [
  {title:"التكرار",before:"أهداف التعلم\nتحديد أهداف التعلم وتحديد أهداف التعلم.",after:"أهداف التعلم\nتحديد أهداف التعلم.",opts:["تكرار العبارة بلا وظيفة","مصطلح غير دقيق","خطأ في المصادر"],correct:0,why:"احذف التكرار غير الوظيفي مع الحفاظ على الفكرة."},
  {title:"التنظيم والترابط",before:"خطوات إعداد العرض\nالتصدير ← إعداد المحتوى ← تحديد الهدف",after:"الترتيب: 1 تحديد الهدف، 2 إعداد المحتوى، 3 التصدير.",opts:["تغيير لون الخط فقط","إعادة ترتيب المراحل وترقيمها","حذف جميع العناوين"],correct:1,why:"يجب أن يعكس ترتيب العناصر واتجاه الأسهم التسلسل المقصود. الترقيم يزيل الالتباس."},
@@ -27,4 +28,4 @@ export function practiceView(){
  ${stepNav(2)}</section>`;
 }
 const rerender = el=>el.dispatchEvent(new CustomEvent("rerender",{bubbles:true}));
-export const pathActions = {"p-answer":el=>{const a=answers();a[el.dataset.i]=Number(el.dataset.j);ls.set(key(),a);rerender(el);},"p-reset":el=>{ls.set(key(),{});rerender(el);}};
+export const pathActions = {"step-read":el=>{setStep(el.dataset.step);location.hash=el.getAttribute("href").slice(1);},"p-answer":el=>{const a=answers();a[el.dataset.i]=Number(el.dataset.j);ls.set(key(),a);if(CASES.every((_,i)=>a[i]!==undefined))setStep("practice");rerender(el);},"p-reset":el=>{ls.set(key(),{});setStep("practice",false);rerender(el);}};

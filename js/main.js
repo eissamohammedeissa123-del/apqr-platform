@@ -1,6 +1,7 @@
 import { html, toStr } from "./dom.js";
 import { S } from "./store.js";
 import * as api from "./api.js";
+import { activityView, guideView, feedbackView, finishActions } from "./views/finish.js";
 import { practiceView, pathActions } from "./views/path.js";
 import { authView, submitAuth, loadUser, recoveryFlow, applyTheme } from "./auth.js";
 import { homeView, startView, homeActions } from "./views/home.js";
@@ -13,13 +14,13 @@ import { checklistView, checklistActions } from "./views/checklist.js";
 import { settingsView, settingsActions } from "./views/settings.js";
 import { spinner, toast } from "./ui.js";
 
-const ACTIONS = { ...homeActions, ...pathActions, ...reviewActions, ...libraryActions, ...learnActions, ...quizActions, ...ideaActions, ...checklistActions, ...settingsActions };
+const ACTIONS = { ...finishActions, ...homeActions, ...pathActions, ...reviewActions, ...libraryActions, ...learnActions, ...quizActions, ...ideaActions, ...checklistActions, ...settingsActions };
 const view = document.getElementById("view"), nav = document.getElementById("nav");
 
 const TABS = [["home","الرئيسية"],["scenarios","الأساسيات"],["errors","الأخطاء"],["practice","التدريب"],["start","راجع عرضك"],["quiz","التقويم"]];
 function renderNav(route) {
   mountHtml(nav, html`<a class="brand" href="#/home"><span class="logo" aria-hidden="true">AP</span><span>APQR</span></a>
-    <nav class="tabs" aria-label="الأقسام">${TABS.map(([k, v]) => html`<a class="tab ${route === k || (k === "start" && ["review","checklist"].includes(route)) || (k === "scenarios" && ["theories","idea"].includes(route)) ? "on" : ""}" href="#/${k}">${v}</a>`)}</nav>
+    <nav class="tabs" aria-label="الأقسام">${TABS.map(([k, v]) => html`<a class="tab ${route === k || (k === "start" && ["review","checklist","activity"].includes(route)) || (k === "scenarios" && ["theories","idea"].includes(route)) ? "on" : ""}" href="#/${k}">${v}</a>`)}</nav>
     <div class="row" style="flex-shrink:0">${S.user ? html`<a class="btn sm" href="#/settings">${S.profile?.display_name || "حسابي"}</a>` : html`<a class="btn sm primary" href="#/auth/login">دخول</a>`}</div>`);
 }
 const mountHtml = (el, h) => { el.innerHTML = toStr(h); };
@@ -36,6 +37,9 @@ async function render(soft = false) {
     switch (route) {
       case "home": out = homeView(); break;
       case "start": out = startView(); break;
+      case "activity": out = activityView(); break;
+      case "guide": out = guideView(); break;
+      case "feedback": out = feedbackView(); break;
       case "practice": out = practiceView(); break;
       case "auth": out = authView(arg || "login"); break;
       case "review": if (arg && arg !== "local") await loadSaved(arg); out = reviewView(); break;

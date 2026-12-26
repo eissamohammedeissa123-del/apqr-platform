@@ -2,6 +2,7 @@ import { html } from "../dom.js";
 import { S, ls } from "../store.js";
 import * as api from "../api.js";
 import { TF, MC, THEORIES } from "../data/content.js";
+import { setStep } from "../progress.js";
 import { stepNav } from "./path.js";
 import { toast } from "../ui.js";
 
@@ -76,11 +77,11 @@ export async function quizView(arg){
  <div class="card progress-card"><b>${count} / ${SHORT.length} تمت الإجابة</b><div class="bar"><i style="width:${count/SHORT.length*100}%"></i></div>${q.submitted?html`<div class="note ok" role="status">النتيجة: ${grade} من ${SHORT.length} · ${Math.round(grade/SHORT.length*100)}%</div>`:''}<div class="row"><button class="btn primary" data-action="sq-submit" ${count!==SHORT.length||q.submitted?"disabled":""}>عرض النتيجة</button><button class="btn" data-action="sq-reset">إعادة الاختبار</button></div></div>
  ${SHORT.map(([title,opts,correct,exp],i)=>html`<article class="card flat stack"><b>${i+1}. ${title}</b><div class="choice-list">${opts.map((o,j)=>html`<button class="btn choice ${a[i]===j?'selected':''}" data-action="sq-answer" data-i="${i}" data-j="${j}" aria-pressed="${a[i]===j}" ${q.submitted?"disabled":""}>${o}</button>`)}</div>${q.submitted?html`<div class="note ${a[i]===correct?'ok':'warn'}">${a[i]===correct?'صحيح':'الإجابة الصحيحة: '+opts[correct]} — ${exp}</div>`:''}</article>`)}
  <button class="btn primary" data-action="sq-submit" ${count!==SHORT.length||q.submitted?"disabled":""}>عرض النتيجة</button>
- <a class="btn" href="#/quiz/full">اختياري: بنك الأسئلة الموسع (40 سؤالًا)</a>${stepNav(4)}</section>`;
+ <a class="btn" href="#/quiz/full">اختياري: بنك الأسئلة الموسع (40 سؤالًا)</a>${q.submitted?html`<a class="btn primary" href="#/feedback">شارك رأيك في المنصة</a>`:""}${stepNav(4)}</section>`;
 }
 const sr=(el)=>el.dispatchEvent(new CustomEvent("rerender",{bubbles:true}));
 Object.assign(quizActions,{
  "sq-answer":el=>{const a=shortState();if(a.submitted)return;a.answers[el.dataset.i]=+el.dataset.j;ls.set(shortKey(),a);sr(el);},
- "sq-submit":el=>{const a=shortState();if(SHORT.every((x,i)=>a.answers[i]!==undefined)){a.submitted=true;ls.set(shortKey(),a);sr(el);window.scrollTo(0,0);}},
- "sq-reset":el=>{ls.set(shortKey(),{answers:{},submitted:false});sr(el);}
+ "sq-submit":el=>{const a=shortState();if(SHORT.every((x,i)=>a.answers[i]!==undefined)){a.submitted=true;ls.set(shortKey(),a);setStep("quiz");sr(el);window.scrollTo(0,0);}},
+ "sq-reset":el=>{ls.set(shortKey(),{answers:{},submitted:false});setStep("quiz",false);sr(el);}
 });

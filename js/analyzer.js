@@ -146,12 +146,12 @@ export function contrast(fg, bg) {
 export function slideHygiene(slide, meta) {
   const items = [];
   const t = slide.text, words = wordCount(t), lines = bulletLines(t).length;
-  if (words > 90) items.push({ level: "bad", code: "density", msg: `الشريحة مزدحمة (${words} كلمة). الحد المريح 40-60 كلمة.` });
+  if (words > 90) items.push({ level: "bad", code: "density", msg: `الشريحة مزدحمة (${words} كلمة). راجع كثافة النص؛ العتبة المستخدمة مؤشر تقريبي وليست معيارًا علميًا ثابتًا.` });
   else if (words > 60) items.push({ level: "warn", code: "density", msg: `النص كثير نسبياً (${words} كلمة).` });
   if (lines > 7) items.push({ level: "warn", code: "bullets", msg: `${lines} نقطة؛ الأفضل 3 إلى 6 نقاط.` });
   const arabic = /[\u0600-\u06FF]/.test(t);
-  if (arabic && /→/.test(t)) items.push({ level: "warn", code: "arrow", msg: "سهم → يشير عكس اتجاه القراءة العربية؛ استخدم ← للتسلسل." });
-  if (arabic && /(?:^|\s)>{1,2}(?:\s|$)/.test(t)) items.push({ level: "warn", code: "arrow", msg: "الرمز > يعكس اتجاه التسلسل في النص العربي." });
+  if (arabic && /→/.test(t)) items.push({ level: "warn", code: "arrow", msg: "راجع اتجاه السهم → بحسب تسلسل المراحل المقصود؛ لا يُعد خطأً بمجرد اتجاهه." });
+  if (arabic && /(?:^|\s)>{1,2}(?:\s|$)/.test(t)) items.push({ level: "warn", code: "arrow", msg: "راجع دلالة الرمز > في سياق التسلسل المقصود." });
   if (meta) {
     const c = contrast(meta.fg, meta.bg);
     if (c && c < 4.5) items.push({ level: c < 3 ? "bad" : "warn", code: "contrast", msg: `تباين الألوان ${c}:1 وهو أقل من 4.5:1 المطلوب لقراءة مريحة.` });
@@ -181,7 +181,7 @@ export function presentationScore(slides, ctx = {}) {
   };
   const w = { slop: 0.3, density: 0.25, evidence: 0.2, repetition: 0.1, hygiene: 0.15 };
   const total = clamp(Object.keys(w).reduce((a, k) => a + parts[k] * w[k], 0));
-  return { total, parts, label: total >= 80 ? "جاهز تقريباً" : total >= 60 ? "يحتاج تنظيفاً" : "يحتاج عملاً جاداً" };
+  return { total, parts, label: total >= 80 ? "مؤشرات قليلة" : total >= 60 ? "مؤشرات متوسطة" : "مؤشرات متعددة" };
 }
 
 /** مصطلحات مرشحة للقفل: كلمات لاتينية/اختصارات وأرقام مع وحدات */
