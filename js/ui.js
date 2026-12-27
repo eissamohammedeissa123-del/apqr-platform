@@ -61,3 +61,8 @@ export async function typedConfirm({ title, body, word }) {
 
 export const spinner = (txt = "جارٍ التحميل…") => html`<div class="loading"><span class="spin"></span> ${txt}</div>`;
 export { esc };
+
+export function noticeBox(title, body, ok = "حسنًا") {
+  return openModal(html`<h3 class="h3">${title}</h3><p style="white-space:pre-line">${body}</p>
+    <div class="row end"><button class="btn primary" data-m="ok">${ok}</button></div>`);
+}

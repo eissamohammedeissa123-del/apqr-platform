@@ -1,5 +1,6 @@
 import { html } from "../dom.js";
 import { setStep } from "../progress.js";
+import { passed } from "../gate.js";
 import { S, ls } from "../store.js";
 export const STEPS = [
   ["scenarios", "تعلّم الأساسيات", "حدد هدف العرض وجمهوره، ونظّم الأفكار والشرائح."],
@@ -8,7 +9,7 @@ export const STEPS = [
   ["start", "راجع عرضك", "راجع عرضك أو أكمل تطبيقًا من أربع شرائح."],
   ["quiz", "قيّم نفسك", "اختبار قصير مع تفسير الإجابات."]
 ];
-export const stepNav = (i) => html`<div class="path-footer"><a class="btn" href="${i===0?'#/home':'#/'+STEPS[i-1][0]}">السابق</a><a class="btn primary" ${i<2?html`data-action="step-read" data-step="${STEPS[i][0]}"`:""} href="${i===4?'#/home':'#/'+STEPS[i+1][0]}">${i===4?'الرئيسية':(i<2?'أنهيت القراءة — ':'التالي: ')+STEPS[i+1][1]}</a></div>`;
+export const stepNav = (i) => html`<div class="path-footer"><a class="btn" href="${i===0?'#/home':'#/'+STEPS[i-1][0]}">السابق</a>${passed(i+1)&&i<4?html`<a class="btn" href="#/exam/${i+1}">الامتحان</a><a class="btn primary" href="#/${STEPS[i+1][0]}">التالي: ${STEPS[i+1][1]}</a>`:html`<a class="btn primary" href="#/exam/${i+1}">امتحان المرحلة ${i+1} لفتح التالية</a>`}</div>`;
 export const CASES = [
  {title:"التكرار",before:"أهداف التعلم\nتحديد أهداف التعلم وتحديد أهداف التعلم.",after:"أهداف التعلم\nتحديد أهداف التعلم.",opts:["تكرار العبارة بلا وظيفة","مصطلح غير دقيق","خطأ في المصادر"],correct:0,why:"احذف التكرار غير الوظيفي مع الحفاظ على الفكرة."},
  {title:"التنظيم والترابط",before:"خطوات إعداد العرض\nالتصدير ← إعداد المحتوى ← تحديد الهدف",after:"الترتيب: 1 تحديد الهدف، 2 إعداد المحتوى، 3 التصدير.",opts:["تغيير لون الخط فقط","إعادة ترتيب المراحل وترقيمها","حذف جميع العناوين"],correct:1,why:"يجب أن يعكس ترتيب العناصر واتجاه الأسهم التسلسل المقصود. الترقيم يزيل الالتباس."},

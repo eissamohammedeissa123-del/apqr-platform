@@ -80,3 +80,7 @@ body{background:var(--bg)}.nav{background:var(--card);backdrop-filter:none}.btn,
 .evidence-after{background:var(--okbg)}.evidence-after p{white-space:pre-wrap;line-height:1.8}
 .report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.report-grid>div{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.report-grid b{display:block;color:var(--navy);font-size:1.25rem}
 @media(max-width:600px){.evidence-grid{grid-template-columns:minmax(0,1fr)}.report-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* مراحل مقفولة */
+.step-card.locked{opacity:.55;cursor:not-allowed}
+.modal{max-height:85vh;overflow:auto}

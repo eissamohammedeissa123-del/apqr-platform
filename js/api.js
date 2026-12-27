@@ -99,3 +99,13 @@ export async function saveState(checklist) {
   const uid = (await sb.auth.getUser()).data.user.id;
   unwrap(await sb.from("user_state").upsert({ user_id: uid, checklist }, { onConflict: "user_id" }));
 }
+
+// ---------- مسار التعلم ----------
+export const myPath = () => sb.rpc("my_path").then(unwrap);
+export const getExam = (p_stage) => sb.rpc("get_exam", { p_stage }).then(unwrap);
+export const submitExam = (p_attempt, p_answers) => sb.rpc("submit_exam", { p_attempt, p_answers }).then(unwrap);
+export const resendConfirmation = (email) =>
+  sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin + location.pathname } }).then(unwrap);
+export const listMessages = () => sb.from("student_messages").select("id,body,created_at").order("created_at").then(unwrap);
+export const listReads = () => sb.from("message_reads").select("message_id").then(unwrap);
+export const markRead = (message_id) => sb.from("message_reads").insert({ message_id }).then(unwrap);

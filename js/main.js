@@ -1,27 +1,30 @@
 import { html, toStr } from "./dom.js";
 import { S } from "./store.js";
 import * as api from "./api.js";
-import { activityView, guideView, feedbackView, finishActions } from "./views/finish.js";
+import { guideView, feedbackView, finishActions } from "./views/finish.js";
 import { practiceView, pathActions } from "./views/path.js";
-import { authView, submitAuth, loadUser, recoveryFlow, applyTheme } from "./auth.js";
+import { authView, authActions, submitAuth, loadUser, recoveryFlow, applyTheme } from "./auth.js";
 import { homeView, startView, homeActions } from "./views/home.js";
 import { reviewView, reviewActions, loadSaved, bindRerender, clearDraft } from "./views/review.js";
 import { libraryView, libraryActions } from "./views/library.js";
 import { scenariosView, theoriesView, errorsView, learnActions } from "./views/learn.js";
-import { quizView, quizActions } from "./views/quiz.js";
+import { fullQuizView, quizActions } from "./views/quiz.js";
+import { examView, examActions, resetExam } from "./views/exam.js";
+import { STEPS } from "./views/path.js";
+import { refreshPath, isOpen, stageOf, nextStage } from "./gate.js";
 import { ideaView, ideaActions } from "./views/idea.js";
 import { checklistView, checklistActions } from "./views/checklist.js";
 import { settingsView, settingsActions } from "./views/settings.js";
-import { spinner, toast } from "./ui.js";
+import { spinner, toast, noticeBox } from "./ui.js";
 
-const ACTIONS = { ...finishActions, ...homeActions, ...pathActions, ...reviewActions, ...libraryActions, ...learnActions, ...quizActions, ...ideaActions, ...checklistActions, ...settingsActions };
+const ACTIONS = { ...authActions, ...examActions, ...finishActions, ...homeActions, ...pathActions, ...reviewActions, ...libraryActions, ...learnActions, ...quizActions, ...ideaActions, ...checklistActions, ...settingsActions };
 const view = document.getElementById("view"), nav = document.getElementById("nav");
 
 const TABS = [["home","الرئيسية"],["scenarios","الأساسيات"],["errors","الأخطاء"],["practice","التدريب"],["start","راجع عرضك"],["quiz","التقويم"]];
 function renderNav(route) {
   mountHtml(nav, html`<a class="brand" href="#/home"><span class="logo" aria-hidden="true">AP</span><span>APQR</span></a>
-    <nav class="tabs" aria-label="الأقسام">${TABS.map(([k, v]) => html`<a class="tab ${route === k || (k === "start" && ["review","checklist","activity"].includes(route)) || (k === "scenarios" && ["theories","idea"].includes(route)) ? "on" : ""}" href="#/${k}">${v}</a>`)}</nav>
-    <div class="row" style="flex-shrink:0">${S.user ? html`<a class="btn sm" href="#/settings">${S.profile?.display_name || "حسابي"}</a>` : html`<a class="btn sm primary" href="#/auth/login">دخول</a>`}</div>`);
+    <nav class="tabs" aria-label="الأقسام">${S.user ? TABS.map(([k, v]) => html`<a class="tab ${route === k || (k === "start" && ["review","checklist","activity"].includes(route)) || (k === "scenarios" && ["theories","idea"].includes(route)) ? "on" : ""}" href="#/${k}">${isOpen(k, "") ? "" : "🔒 "}${v}</a>`) : ""}</nav>
+    <div class="row" style="flex-shrink:0;flex-wrap:nowrap">${S.user ? html`<a class="btn sm" href="#/settings">${S.profile?.display_name || "حسابي"}</a>` : html`<a class="btn sm" href="#/auth/login">دخول</a><a class="btn sm primary" href="#/auth/signup">إنشاء حساب</a>`}</div>`);
 }
 const mountHtml = (el, h) => { el.innerHTML = toStr(h); };
 
@@ -29,15 +32,25 @@ let seq = 0;
 async function render(soft = false) {
   const my = ++seq;
   const [, route = "home", arg = ""] = location.hash.split("/");
+  if (!S.ready) { mountHtml(view, spinner()); return; }
+  // لا دخول للمنصة قبل تسجيل الدخول
+  if (!S.user && route !== "auth") { location.replace("#/auth/login"); return; }
+  if (S.user && route === "auth") { location.replace("#/home"); return; }
+  if (S.user && !isOpen(route, arg)) await refreshPath();
+  if (my !== seq) return;
   S.route = route; S.arg = arg;
   renderNav(route);
   if (!soft) mountHtml(view, spinner());
   let out;
   try {
-    switch (route) {
+    const locked = S.user && !isOpen(route, arg);
+    const cur = nextStage() || 5;
+    if (locked) out = html`<section class="card stack center" style="max-width:520px;margin:30px auto"><h1 class="h2">🔒 هذه الخطوة مقفولة</h1><p>اجتز امتحان الخطوة ${Math.min(5, stageOf(route, arg) - 1)} أولًا. أنت الآن في: <b>${STEPS[cur - 1][1]}</b>.</p><div class="row" style="justify-content:center"><a class="btn primary" href="#/${STEPS[cur - 1][0]}">اذهب إلى خطوتي الحالية</a><a class="btn" href="#/home">الرئيسية</a></div></section>`;
+    else switch (route) {
       case "home": out = homeView(); break;
       case "start": out = startView(); break;
-      case "activity": out = activityView(); break;
+      case "activity": out = examView(4); break;
+      case "exam": out = examView(Math.min(5, Math.max(1, Number(arg) || 1))); break;
       case "guide": out = guideView(); break;
       case "feedback": out = feedbackView(); break;
       case "practice": out = practiceView(); break;
@@ -47,7 +60,7 @@ async function render(soft = false) {
       case "scenarios": out = scenariosView(); break;
       case "theories": out = theoriesView(); break;
       case "errors": out = errorsView(); break;
-      case "quiz": out = await quizView(arg); break;
+      case "quiz": out = arg === "full" ? await fullQuizView() : examView(5); break;
       case "idea": out = ideaView(); break;
       case "checklist": out = await checklistView(); break;
       case "settings": out = settingsView(); break;
@@ -85,10 +98,27 @@ document.addEventListener("dragover", (e) => { if (e.target.closest?.(".drop")) 
 // خلفية ثابتة لتقليل التشتيت.
 api.sb.auth.onAuthStateChange((ev, session) => { setTimeout(async () => {
   const previous=S.user?.id;
-  if(previous && previous!==session?.user?.id){S.projects=[];S.files=[];clearDraft();}
+  if(previous && previous!==session?.user?.id){S.projects=[];S.files=[];clearDraft();resetExam();S.path=null;}
   await loadUser(session);
+  await refreshPath();
+  S.ready = true;
   if (ev === "PASSWORD_RECOVERY") recoveryFlow();
-  if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "INITIAL_SESSION") { if (ev === "SIGNED_OUT") { S.projects = []; S.files = []; clearDraft(); } render(); }
+  if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "INITIAL_SESSION") { if (ev === "SIGNED_OUT") { S.projects = []; S.files = []; clearDraft(); resetExam(); }
+    // لا نعيد رسم الصفحة عند تجدد الجلسة لنفس المستخدم (حتى لا يضيع ما يكتبه)
+    if (ev !== "SIGNED_IN" || previous !== S.user?.id) { await render(); showMessages(); } }
 },0); });
+async function showMessages() {
+  if (!S.user || showMessages.done === S.user.id) return;
+  showMessages.done = S.user.id;
+  try {
+    const [msgs, reads] = await Promise.all([api.listMessages(), api.listReads()]);
+    const seen = new Set(reads.map((r) => r.message_id));
+    for (const m of msgs.filter((x) => !seen.has(x.id))) {
+      const ok = await noticeBox("رسالة من مدرّسك ✉️", m.body, "قرأتها");
+      if (ok) await api.markRead(m.id);
+    }
+  } catch { /* الرسائل اختيارية */ }
+}
+if (/error_code=/.test(location.hash)) { toast("رابط التفعيل منتهي أو غير صالح. سجّل الدخول لإعادة إرساله.", "err"); history.replaceState(null, "", location.pathname + "#/auth/login"); }
 if (!location.hash) location.hash = "#/home"; else render();
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if ((S.profile?.theme || localStorage.getItem("apqr-theme")) === "system") applyTheme("system"); });
