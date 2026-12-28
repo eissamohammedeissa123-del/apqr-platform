@@ -69,18 +69,31 @@ async function render(soft = false) {
   } catch (e) { out = html`<div class="card note bad">تعذّر تحميل الصفحة: ${e.message}</div>`; }
   if (my !== seq) return;
   mountHtml(view, out);
-  if (route === "auth" && (arg === "login" || arg === "signup" || !arg)) playMouse();
+  if (!soft) playMouse();
 }
-// حركة الماوسات: في صفحة التسجيل/الدخول فقط، وكل مرة يفتح فيها الزائر المنصة
-let mouseStarted = false;
+// حركة الماوسات: في كل صفحة يدخلها الزائر، وكل مرة تُفتح فيها
+let lastKey = "";
 function playMouse() {
-  if (mouseStarted) return;
-  mouseStarted = true;
+  const key = location.hash || "#";
+  if (key === lastKey) return;
+  lastKey = key;
+  const st = window.mouseJs && window.mouseJs.state;
+  if (st === "playing" || st === "waiting") return;
   const imgs = [...view.querySelectorAll("img")];
-  Promise.all(imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : 0))).then(() => {
-    if (S.route !== "auth") return;
+  const decoded = Promise.all(imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : 0)));
+  Promise.race([decoded, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+    if ((location.hash || "#") !== key) return;
+    document.querySelectorAll("script[data-mouse]").forEach((x) => x.remove());
+    delete window.mouseJs;
     const s = document.createElement("script");
-    s.src = "mouse.js"; s.dataset.color = "#0b3b66"; s.dataset.repeat = "always";
+    s.src = "mouse.js"; s.dataset.mouse = "1"; s.dataset.color = "#0b3b66"; s.dataset.repeat = "always";
+    const art = view.querySelector(".auth-art");
+    const wake = () => {
+      if (!art) return;
+      const t = setInterval(() => { const x = window.mouseJs && window.mouseJs.state; if (!x || x === "finished") { clearInterval(t); art.classList.add("floaty"); } }, 400);
+      setTimeout(() => clearInterval(t), 30000);
+    };
+    s.onload = wake; s.onerror = wake;
     document.body.append(s);
   });
 }
