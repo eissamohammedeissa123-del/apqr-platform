@@ -69,6 +69,20 @@ async function render(soft = false) {
   } catch (e) { out = html`<div class="card note bad">تعذّر تحميل الصفحة: ${e.message}</div>`; }
   if (my !== seq) return;
   mountHtml(view, out);
+  if (route === "auth" && (arg === "login" || arg === "signup" || !arg)) playMouse();
+}
+// حركة الماوسات: في صفحة التسجيل/الدخول فقط، وكل مرة يفتح فيها الزائر المنصة
+let mouseStarted = false;
+function playMouse() {
+  if (mouseStarted) return;
+  mouseStarted = true;
+  const imgs = [...view.querySelectorAll("img")];
+  Promise.all(imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : 0))).then(() => {
+    if (S.route !== "auth") return;
+    const s = document.createElement("script");
+    s.src = "mouse.js"; s.dataset.color = "#0b3b66"; s.dataset.repeat = "always";
+    document.body.append(s);
+  });
 }
 let keepScroll = (fn) => { const y = scrollY; return Promise.resolve(fn()).then(() => scrollTo(0, y)); };
 bindRerender(() => { if (S.route === "review") keepScroll(() => render(true)); });

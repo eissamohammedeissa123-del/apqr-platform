@@ -22,7 +22,10 @@ export function authView(mode = "login") {
     <p class="muted sm">لم يصلك؟ افحص مجلد الرسائل غير المرغوبة (Spam)، وتأكد أن صندوق بريدك ليس ممتلئًا.</p>
     <div class="row" style="justify-content:center">${pendingEmail ? html`<button class="btn" data-action="au-resend">أعد إرسال الرابط</button>` : ""}<a class="btn primary" href="#/auth/login">تسجيل الدخول</a></div></section>`;
   const t = { login: "تسجيل الدخول", signup: "إنشاء حساب", forgot: "استعادة كلمة المرور" }[mode];
-  return html`<section class="card" style="max-width:460px;margin:30px auto">
+  const gallery = mode === "forgot" ? "" : html`<div class="auth-gallery" aria-hidden="true">
+      <img src="assets/signup/1.jpg" alt="" width="640" height="360"><img src="assets/signup/2.jpg" alt="" width="640" height="288"><img src="assets/signup/3.jpg" alt="" width="640" height="404">
+    </div>`;
+  return html`${gallery}<section class="card" style="max-width:460px;margin:30px auto">
     <h2 class="h2">${t}</h2>
     <p class="muted sm">للدخول إلى المنصة أنشئ حسابًا باسمك وبريدك، ثم فعّله من رسالة التأكيد.</p>
     <form data-form="auth" data-mode="${mode}" novalidate>
